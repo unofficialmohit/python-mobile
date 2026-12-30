@@ -67,5 +67,5 @@ sha256 = "f16a8c333b11056609b5827f2ea7fe863fd73b6110cc8626bcb4ff1e848f34c5"
 
 # sha256: of the zip files that Swift Package Manager and CocoaPods download. Empty until this version is released.
 [artifacts]
-"Python.xcframework.zip" = ""
-"python-mobile-cocoapods.zip" = ""
+"Python.xcframework.zip" = "596c46d015bf2531d66e8396ca611108f24997d5a2c983af76c25a52bd1f3e7b"
+"python-mobile-cocoapods.zip" = "8f3643eaa8e985ec71ced076dd8b6d4f7c063059b2950493f2d48becc23dec48"

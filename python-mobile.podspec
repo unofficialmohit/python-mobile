@@ -7,7 +7,7 @@ Pod::Spec.new do |s|
   s.homepage = 'https://github.com/unofficialmohit/python-mobile'
   s.license = { :type => 'MIT', :file => 'LICENSE' }
   s.author = 'python-mobile contributors'
-  s.source = { :http => 'https://github.com/unofficialmohit/python-mobile/releases/download/0.1.0/python-mobile-cocoapods.zip' }
+  s.source = { :http => 'https://github.com/unofficialmohit/python-mobile/releases/download/0.1.0/python-mobile-cocoapods.zip', :sha256 => '8f3643eaa8e985ec71ced076dd8b6d4f7c063059b2950493f2d48becc23dec48' }
 
   s.platform = :ios, '15.0'
   s.swift_versions = ['6.0']

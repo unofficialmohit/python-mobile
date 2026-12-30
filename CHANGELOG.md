@@ -5,6 +5,8 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
 ### Added
 
 - iOS library with CPython 3.15.3, for Swift Package Manager and CocoaPods. Needs iOS 15 and no build scripts.

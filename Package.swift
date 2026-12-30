@@ -3,7 +3,7 @@
 import PackageDescription
 
 let releases = "https://github.com/unofficialmohit/python-mobile/releases/download/0.1.0"
-let checksums: [String: String] = [:]
+let checksums: [String: String] = ["Python": "596c46d015bf2531d66e8396ca611108f24997d5a2c983af76c25a52bd1f3e7b"]
 
 /// The published binary, or the one in build/ while there is no release yet. Setting PYTHON_MOBILE_LOCAL selects the
 /// local one too, which is how this repository tests a change before releasing it.
