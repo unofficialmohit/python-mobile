@@ -1,0 +1,6 @@
+[package]
+version = "2026.12.31"
+url = "https://files.pythonhosted.org/packages/be/04/1620d9acec2b464f5d717e317d08536d5066dc925f674cefeec1d537bc63/regex-2026.12.31.tar.gz"
+sha256 = "b6ff5c559a38a51b30680c00c267e80c79ab358ab81efb012ed6f58d4ae6e8a4"
+
+[tool.cibuildwheel]

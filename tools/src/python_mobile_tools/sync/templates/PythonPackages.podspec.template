@@ -1,0 +1,13 @@
+# $mark from requirements.txt. Do not edit: the next run replaces it.
+Pod::Spec.new do |s|
+  s.name = '$name'
+  s.version = '1.0.0'
+  s.summary = 'The Python packages of this app.'
+  s.homepage = '$repository'
+  s.license = { :type => 'The licence of each package', :text => 'See the *.dist-info folders.' }
+  s.author = 'python-mobile sync'
+  s.source = { :path => '.' }
+  s.platform = :ios, '$minimum_ios'
+  s.dependency 'python-mobile', '~> $library'
+  s.vendored_frameworks = 'Frameworks/*.xcframework'
+end

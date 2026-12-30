@@ -1,0 +1,15 @@
+// swift-tools-version: 6.0
+// $mark from requirements.txt. Do not edit: the next run replaces it.
+// Made from: $fingerprint
+import PackageDescription
+
+let frameworks = [
+$frameworks
+]
+
+let package = Package(
+  name: "$name",
+  platforms: [.iOS("$minimum_ios")],
+  products: [.library(name: "$name", targets: frameworks)],
+  targets: frameworks.map { .binaryTarget(name: $$0, path: "Frameworks/\($$0).xcframework") }
+)

@@ -1,0 +1,5 @@
+# Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
+version = "$version"
+repository = "$repository"
+python_series = "$python_series"
+ios_deployment_target = "$ios_target"

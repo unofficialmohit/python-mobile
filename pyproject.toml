@@ -1,0 +1,130 @@
+# Workspace root: shared tool configuration for the build tools (tools/) and the startup code (python/).
+[project]
+name = "python-mobile-workspace"
+version = "0"
+requires-python = ">=3.15"
+
+[tool.uv]
+package = false
+required-version = ">=0.12,<0.13"
+
+[tool.uv.workspace]
+members = ["tools", "python"]
+
+[dependency-groups]
+dev = [
+    "actionlint-py==1.7.12.25",
+    "certifi",
+    "cmake==4.4.3",
+    "deptry==0.25.1",
+    "import-linter==2.18",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "python-mobile-runtime",
+    "python-mobile-tools[build]",
+    "ruff==0.17.8",
+    "zizmor==1.33.1",
+]
+
+[tool.uv.sources]
+python-mobile-tools = { workspace = true }
+python-mobile-runtime = { workspace = true }
+
+[tool.ruff]
+required-version = "==0.17.8"
+target-version = "py315"
+line-length = 100
+force-exclude = true
+extend-exclude = ["build", "examples/ios-cocoapods/Pods"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP",
+    "B", "A", "C4", "SIM", "RUF", "PL", "FURB", "PIE",
+    "RET", "RSE", "TRY", "BLE", "LOG", "G", "PERF",
+    "ASYNC", "DTZ", "S",
+    "C90", "ARG", "SLF", "ERA", "T10", "T20", "FBT",
+    "TID", "TC", "ICN", "ISC", "INP", "PTH", "PT", "PGH", "FLY",
+    "YTT", "EXE", "FA", "INT", "PYI", "D419",
+]
+ignore = [
+    "E501", "W191", # line length and indentation belong to the formatter
+    "TRY003",       # these tools fail with one clear sentence; a class per sentence adds nothing
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["S101", "PLR2004", "ARG001", "SLF001", "FBT001", "INP001", "TC"]
+"tools/src/python_mobile_tools/shell.py" = ["S603"]          # the one place that starts processes
+"tools/src/python_mobile_tools/sources/download.py" = ["S310"] # the scheme is checked to be https
+"device-tests/*.py" = ["INP001", "S101", "PLR2004"]           # loaded as plain modules inside the app
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-returns = 6
+max-statements = 40
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.isort]
+known-first-party = ["python_mobile", "python_mobile_tools"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.15"
+strict = true
+warn_unused_ignores = true
+files = ["tools/src", "tools/tests", "python/src", "python/tests", "device-tests"]
+explicit_package_bases = true
+mypy_path = ["tools/src", "python/src", "device-tests"]
+
+# Uses packages that are installed only in the example apps
+[[tool.mypy.overrides]]
+module = ["scrapy_checks", "package_checks"]
+disable_error_code = ["import-not-found", "import-untyped", "misc"]
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tools/tests", "python/tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["python_mobile", "python_mobile_tools"]
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
+
+[tool.importlinter]
+root_package = "python_mobile_tools"
+
+# sources -> build -> package -> publish; verify runs the finished result. A layer may only use the ones below it.
+[[tool.importlinter.contracts]]
+name = "Pipeline layers point one way"
+type = "layers"
+layers = [
+    "python_mobile_tools.cli",
+    "python_mobile_tools.verify",
+    "python_mobile_tools.publish | python_mobile_tools.sync",
+    "python_mobile_tools.package",
+    "python_mobile_tools.build",
+    "python_mobile_tools.own_builds",
+    "python_mobile_tools.sources",
+    "python_mobile_tools.lockfile",
+    "python_mobile_tools.recipes",
+    "python_mobile_tools.project",
+    "python_mobile_tools.android_sdk",
+    "python_mobile_tools.shell",
+]

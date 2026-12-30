@@ -1,0 +1,18 @@
+cryptography expects PYO3_CROSS_LIB_DIR to name the folder with the standard library, and finds Python's headers from
+there. For Android, cibuildwheel sets it to the folder above, which PyO3 accepts as well.
+
+--- a/src/rust/cryptography-cffi/build.rs
++++ b/src/rust/cryptography-cffi/build.rs
+@@ -71,7 +71,11 @@
+     // /usr/include/python3.x) and breaks the cross build whenever the host
+     // happens to have same-version Python development headers installed.
+     let python_includes = if let Ok(lib_dir) = env::var("PYO3_CROSS_LIB_DIR") {
+-        let lib = Path::new(&lib_dir);
++        let mut lib = Path::new(&lib_dir).to_path_buf();
++        if lib.ends_with("lib") {
++            let series = "import sys; print('python%d.%d' % sys.version_info[:2], end='')";
++            lib.push(run_python_script(&python, series).unwrap());
++        }
+         let py_ver = lib
+             .file_name()
+             .and_then(|s| s.to_str())

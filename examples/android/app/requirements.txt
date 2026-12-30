@@ -1,0 +1,12 @@
+# Every package that python-mobile compiles, so that the example apps test all of them. Yours needs only what it imports.
+scrapy==2.20.0
+bcrypt
+greenlet
+msgpack
+orjson
+pillow
+pydantic
+pynacl
+pyyaml
+regex
+rpds-py

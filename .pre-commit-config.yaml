@@ -1,0 +1,34 @@
+# Fast checks before a commit; CI runs all of them again. Install once: uvx pre-commit@4.7.0 install
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  # the versions come from uv.lock, so these can't differ from CI
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: manifests
+        name: manifests match versions.toml
+        entry: uv run python-mobile-tools render --check
+        language: system
+        pass_filenames: false
+        files: ^(versions\.toml|Package\.swift|python-mobile\.podspec|.*gradle\.properties|tools/.*(\.template|settings\.toml))$

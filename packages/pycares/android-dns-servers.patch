@@ -1,0 +1,38 @@
+On Android, c-ares can ask only the system's ConnectivityManager for the DNS servers, and the app has to give it that
+object. Without it, no name can be looked up.
+
+--- a/src/_cffi_src/build_cares.py
++++ b/src/_cffi_src/build_cares.py
+@@ -758,5 +758,11 @@
+ 
+ 
+ ffi = cffi.FFI()
++if sys.platform == 'android':
++    FUNCTIONS += """
++void ares_library_init_jvm(void *jvm);
++int ares_library_init_android(void *connectivity_manager);
++"""
++
+ ffi.cdef(PLATFORM_TYPES + TYPES + FUNCTIONS + CALLBACKS)
+ ffi.set_source('_cares', INCLUDES)
+--- a/src/pycares/__init__.py
++++ b/src/pycares/__init__.py
+@@ -1,9 +1,18 @@
+ 
+ from ._cares import ffi as _ffi, lib as _lib
+ import _cffi_backend  # hint for bundler tools
++import sys
+ 
+ if _lib.ARES_SUCCESS != _lib.ares_library_init(_lib.ARES_LIB_INIT_ALL) or _ffi is None:
+     raise RuntimeError('Could not initialize c-ares')
++
++if sys.platform == 'android':
++    from python_mobile import android as _android
++
++    _lib.ares_library_init_jvm(_ffi.cast('void *', _android.java_vm()))
++    _manager = _ffi.cast('void *', _android.connectivity_manager())
++    if _lib.ARES_SUCCESS != _lib.ares_library_init_android(_manager):
++        raise RuntimeError('c-ares could not connect to the ConnectivityManager')
+ 
+ if not _lib.ares_threadsafety():
+     raise RuntimeError("c-ares is not built with thread safety")

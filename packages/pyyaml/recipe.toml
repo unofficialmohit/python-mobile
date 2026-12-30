@@ -1,0 +1,13 @@
+[package]
+version = "6.0.5"
+url = "https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz"
+sha256 = "0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4"
+
+# Makes yaml.CSafeLoader and yaml.CSafeDumper available, which are many times faster.
+[[download]]
+name = "libyaml"
+url = "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz"
+sha256 = "0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13"
+
+[tool.cibuildwheel.environment]
+PYYAML_FORCE_LIBYAML = "1" # stops the build when the library is missing, instead of leaving it out

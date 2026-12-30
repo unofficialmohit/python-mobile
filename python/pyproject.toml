@@ -1,0 +1,15 @@
+[build-system]
+requires = ["uv_build>=0.12,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "python-mobile-runtime"
+version = "0.1.0"
+description = "Startup code that python-mobile runs inside the embedded interpreter."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.15"
+dependencies = ["certifi"]
+
+[tool.uv.build-backend]
+module-name = "python_mobile"

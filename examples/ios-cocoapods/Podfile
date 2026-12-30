@@ -1,0 +1,12 @@
+# An app outside this repository uses the published pod instead; see README.md.
+platform :ios, '15.0'
+use_frameworks!
+
+# Adds the Python packages. `--wheels` is only for this repository: it uses our builds from before their release.
+own_builds = File.expand_path('../../build/packages', __dir__)
+system('python-mobile', 'sync', "#{__dir__}/../ios-shared", '--wheels', own_builds, exception: true)
+
+target 'Example' do
+  pod 'python-mobile', :path => '../..'
+  pod 'PythonPackages', :path => '../ios-shared/PythonPackages'
+end

@@ -1,0 +1,458 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		163A2AEE9AB7F4C007F268CB /* device-tests in Resources */ = {isa = PBXBuildFile; fileRef = 42DB2F6138DE2F25C6358464 /* device-tests */; };
+		C8172B3A0C1F93B8AB69CB8C /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9E2AD5E77EB7DA8D4E8018 /* ExampleApp.swift */; };
+		D1DE594B7B3864D49C464ED4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6EF28DA8FBE7B0C42F34ECA3 /* Foundation.framework */; };
+		F175005B01825B0072B49C37 /* Pods_Example.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54B95F8CE7657FE83B06771D /* Pods_Example.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		42DB2F6138DE2F25C6358464 /* device-tests */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = "device-tests"; path = "../../device-tests"; sourceTree = "<group>"; };
+		54B95F8CE7657FE83B06771D /* Pods_Example.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		6EF28DA8FBE7B0C42F34ECA3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		74D7155E7865BEF72FB98E38 /* Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C9E2AD5E77EB7DA8D4E8018 /* ExampleApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExampleApp.swift; path = "../ios-shared/ExampleApp.swift"; sourceTree = "<group>"; };
+		B49C2C6D655633776D5DB310 /* Pods-Example.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Example.release.xcconfig"; path = "Target Support Files/Pods-Example/Pods-Example.release.xcconfig"; sourceTree = "<group>"; };
+		F49E7C199D1C13C91D4D1E98 /* Pods-Example.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Example.debug.xcconfig"; path = "Target Support Files/Pods-Example/Pods-Example.debug.xcconfig"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AE00D8C68E4F45B94DFF79D7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1DE594B7B3864D49C464ED4 /* Foundation.framework in Frameworks */,
+				F175005B01825B0072B49C37 /* Pods_Example.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0978D618349175CA8F472889 = {
+			isa = PBXGroup;
+			children = (
+				264E47203F6C70DAC627C069 /* Products */,
+				9C01018826B1572647B81864 /* Frameworks */,
+				8C9E2AD5E77EB7DA8D4E8018 /* ExampleApp.swift */,
+				42DB2F6138DE2F25C6358464 /* device-tests */,
+				7FE6211C3D693BBBC660059A /* Pods */,
+			);
+			sourceTree = "<group>";
+		};
+		264E47203F6C70DAC627C069 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				74D7155E7865BEF72FB98E38 /* Example.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3618F117E0A90757CA3196E1 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				6EF28DA8FBE7B0C42F34ECA3 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		7FE6211C3D693BBBC660059A /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				B49C2C6D655633776D5DB310 /* Pods-Example.release.xcconfig */,
+				F49E7C199D1C13C91D4D1E98 /* Pods-Example.debug.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		9C01018826B1572647B81864 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				3618F117E0A90757CA3196E1 /* iOS */,
+				54B95F8CE7657FE83B06771D /* Pods_Example.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		64B365BBE775E2837674EFF5 /* Example */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B59D55EC398300DC863369DD /* Build configuration list for PBXNativeTarget "Example" */;
+			buildPhases = (
+				233777FF4393DD0918729F8D /* [CP] Check Pods Manifest.lock */,
+				239E09F34B3D888C7AF8B14E /* Sources */,
+				AE00D8C68E4F45B94DFF79D7 /* Frameworks */,
+				9320EAF99A5AB24D24F0E052 /* Resources */,
+				6465B98266091F9334C4DF2B /* [CP] Embed Pods Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Example;
+			productName = Example;
+			productReference = 74D7155E7865BEF72FB98E38 /* Example.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		339BF447C7BC188ED6F04E6C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 465B452087F7FD45F12FBDF0 /* Build configuration list for PBXProject "Example" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0978D618349175CA8F472889;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 264E47203F6C70DAC627C069 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				64B365BBE775E2837674EFF5 /* Example */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9320EAF99A5AB24D24F0E052 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				163A2AEE9AB7F4C007F268CB /* device-tests in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		233777FF4393DD0918729F8D /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Example-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		6465B98266091F9334C4DF2B /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Example/Pods-Example-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/PythonPackages.framework/PythonPackages",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_aiohttp__http_parser.framework/Py_aiohttp__http_parser",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_aiohttp__http_writer.framework/Py_aiohttp__http_writer",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_aiohttp__websocket_mask.framework/Py_aiohttp__websocket_mask",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_aiohttp__websocket_reader_c.framework/Py_aiohttp__websocket_reader_c",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_bcrypt__bcrypt.framework/Py_bcrypt__bcrypt",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_cryptography_hazmat_bindings__rust.framework/Py_cryptography_hazmat_bindings__rust",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_frostwork__frostwork.framework/Py_frostwork__frostwork",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_greenlet__greenlet.framework/Py_greenlet__greenlet",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_builder.framework/Py_lxml_builder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_etree.framework/Py_lxml_etree",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_html_diff.framework/Py_lxml_html_diff",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_html__difflib.framework/Py_lxml_html__difflib",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_objectify.framework/Py_lxml_objectify",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml_sax.framework/Py_lxml_sax",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_lxml__elementpath.framework/Py_lxml__elementpath",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_msgpack__cmsgpack.framework/Py_msgpack__cmsgpack",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_nacl__sodium.framework/Py_nacl__sodium",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_orjson_orjson.framework/Py_orjson_orjson",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__avif.framework/Py_PIL__avif",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imaging.framework/Py_PIL__imaging",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imagingcms.framework/Py_PIL__imagingcms",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imagingft.framework/Py_PIL__imagingft",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imagingmath.framework/Py_PIL__imagingmath",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imagingmorph.framework/Py_PIL__imagingmorph",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__imagingtk.framework/Py_PIL__imagingtk",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_PIL__webp.framework/Py_PIL__webp",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_pycares__cares.framework/Py_pycares__cares",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_pydantic_core__pydantic_core.framework/Py_pydantic_core__pydantic_core",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_regex__regex.framework/Py_regex__regex",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_rpds_rpds.framework/Py_rpds_rpds",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_yaml__yaml.framework/Py_yaml__yaml",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py_zope_interface__zope_interface_coptimizations.framework/Py_zope_interface__zope_interface_coptimizations",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py__brotli.framework/Py__brotli",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/PythonPackages/Py__cffi_backend.framework/Py__cffi_backend",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/python-mobile/Python.framework/Python",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/PythonPackages.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_aiohttp__http_parser.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_aiohttp__http_writer.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_aiohttp__websocket_mask.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_aiohttp__websocket_reader_c.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_bcrypt__bcrypt.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_cryptography_hazmat_bindings__rust.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_frostwork__frostwork.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_greenlet__greenlet.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_builder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_etree.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_html_diff.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_html__difflib.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_objectify.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml_sax.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_lxml__elementpath.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_msgpack__cmsgpack.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_nacl__sodium.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_orjson_orjson.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__avif.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imaging.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imagingcms.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imagingft.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imagingmath.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imagingmorph.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__imagingtk.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_PIL__webp.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_pycares__cares.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_pydantic_core__pydantic_core.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_regex__regex.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_rpds_rpds.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_yaml__yaml.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py_zope_interface__zope_interface_coptimizations.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py__brotli.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Py__cffi_backend.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Python.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Example/Pods-Example-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		239E09F34B3D888C7AF8B14E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8172B3A0C1F93B8AB69CB8C /* ExampleApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		36150A4EAA0177EAECB5BAE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B49C2C6D655633776D5DB310 /* Pods-Example.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Python Example";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.unofficialmohit.pythonmobile.cocoapods;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		63EF5AC1A2071A11B5804D81 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D8952FBFAFEACE917AD496E5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FCED055392BD9E72DE79D471 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F49E7C199D1C13C91D4D1E98 /* Pods-Example.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Python Example";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.unofficialmohit.pythonmobile.cocoapods;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		465B452087F7FD45F12FBDF0 /* Build configuration list for PBXProject "Example" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63EF5AC1A2071A11B5804D81 /* Debug */,
+				D8952FBFAFEACE917AD496E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B59D55EC398300DC863369DD /* Build configuration list for PBXNativeTarget "Example" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				36150A4EAA0177EAECB5BAE3 /* Release */,
+				FCED055392BD9E72DE79D471 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 339BF447C7BC188ED6F04E6C /* Project object */;
+}

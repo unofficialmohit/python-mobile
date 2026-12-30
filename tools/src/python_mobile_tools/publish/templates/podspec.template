@@ -1,0 +1,22 @@
+# Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
+Pod::Spec.new do |s|
+  s.name = 'python-mobile'
+  s.module_name = 'PythonMobile'
+  s.version = '$version'
+  s.summary = 'Python $python_version inside your app, with no build scripts.'
+  s.homepage = '$repository'
+  s.license = { :type => 'MIT', :file => 'LICENSE' }
+  s.author = 'python-mobile contributors'
+  s.source = { :git => '$repository.git', :tag => s.version.to_s }
+
+  s.platform = :ios, '$ios_target'
+  s.swift_versions = ['6.0']
+  # linked into the app itself, next to Python.framework, instead of into a framework of its own
+  s.static_framework = true
+  # Xcode's script sandbox stops CocoaPods from copying any dynamic framework into an app. New Xcode projects turn it
+  # on, so without this line their first build fails: https://github.com/CocoaPods/CocoaPods/issues/11946
+  s.user_target_xcconfig = { 'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO' }
+  s.source_files = 'native/CPythonRuntime/**/*.{h,c}', 'ios/Sources/PythonMobile/**/*.swift'
+  s.public_header_files = 'native/CPythonRuntime/include/*.h'
+  s.vendored_frameworks = 'build/ios/artifacts/Python.xcframework'
+end

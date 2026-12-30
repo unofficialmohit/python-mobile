@@ -1,0 +1,33 @@
+# Build output: sources, compiled CPython, packaged XCFrameworks
+/build/
+/dist/
+
+# Python
+.venv/
+__pycache__/
+.coverage*
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Swift and Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+examples/ios-cocoapods/Pods/
+examples/ios-shared/PythonPackages/*
+!examples/ios-shared/PythonPackages/pylock.toml
+examples/ios-cocoapods/*.xcworkspace/
+
+# Android
+.gradle/
+.kotlin/
+.cxx/
+.idea/
+local.properties
+android/**/build/
+examples/android/**/build/
+
+.DS_Store

@@ -1,0 +1,38 @@
+[package]
+version = "51.0.1"
+url = "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz"
+sha256 = "1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483"
+
+[[download]]
+name = "openssl"
+target = "ios_arm64_iphoneos"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/OpenSSL-3.5.10-1/openssl-3.5.10-1-iphoneos.arm64.tar.gz"
+sha256 = "79635211e1ae8265d73fd1aa0dc2386bcb8d4779b1f67b742c33e7404f7067c3"
+
+[[download]]
+name = "openssl"
+target = "ios_arm64_iphonesimulator"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/OpenSSL-3.5.10-1/openssl-3.5.10-1-iphonesimulator.arm64.tar.gz"
+sha256 = "991f3729f0f6a7cbace8206a0eb5291021243b2ce555eb0e945f4de21b746f93"
+
+[[download]]
+name = "openssl"
+target = "ios_x86_64_iphonesimulator"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/OpenSSL-3.5.10-1/openssl-3.5.10-1-iphonesimulator.x86_64.tar.gz"
+sha256 = "55c4ce7f8e9ad219fead5363da876dd1a944839599530c840c20e349f4130840"
+
+[tool.cibuildwheel.ios]
+xbuild-tools = ["cargo", "rustc"]
+
+# OPENSSL_STATIC stays unset: with it the build links a macOS library. Only static files are there anyway.
+[tool.cibuildwheel.ios.environment]
+OPENSSL_DIR = "$DEPENDENCIES/openssl"
+
+# Android's Python comes with these libraries, so this package shares its OpenSSL.
+[tool.cibuildwheel.android]
+repair-wheel-command = "auditwheel repair --ldpaths {ldpaths} --exclude libpython3.so --exclude libssl_python.so --exclude libcrypto_python.so -w {dest_dir} {wheel}"
+# It mistakes this package's own PyModExport_... functions, which are new in Python 3.15, for private ones of Python.
+audit-command = ""
+
+[tool.cibuildwheel.android.environment]
+PKG_CONFIG_ALLOW_CROSS = "1"

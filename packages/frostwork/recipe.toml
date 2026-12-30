@@ -1,0 +1,12 @@
+# Written in Rust, without C libraries.
+[package]
+version = "0.2.2"
+url = "https://files.pythonhosted.org/packages/00/df/dc5971ef6c3025ac0734eb4552abbb45adaa6a410733f8119293d99f4e84/frostwork-0.2.2.tar.gz"
+sha256 = "da4ac35a703b68a6fd1ad92dba53abeed4d38bcfaa5125b6f7f50b4405de7066"
+
+[tool.cibuildwheel.ios]
+xbuild-tools = ["cargo", "rustc"]
+
+# Android's Python comes with this library.
+[tool.cibuildwheel.android]
+repair-wheel-command = "auditwheel repair --ldpaths {ldpaths} --exclude libpython3.so -w {dest_dir} {wheel}"

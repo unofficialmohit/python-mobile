@@ -1,0 +1,29 @@
+[package]
+version = "6.2.1"
+url = "https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz"
+sha256 = "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+
+# The versions that lxml's own wheels are built with: see tool.cibuildwheel in its pyproject.toml
+[[download]]
+name = "libxml2"
+url = "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz"
+sha256 = "7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a"
+
+[[download]]
+name = "libxslt"
+url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz"
+sha256 = "5a3d6b383ca5afc235b171118e90f5ff6aa27e9fea3303065231a6d403f0183a"
+
+# Converts text encodings such as GBK and Shift JIS. iOS has its own; Android's knows only UTF and Latin 1.
+[[download]]
+name = "libiconv"
+target = "android"
+url = "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz"
+sha256 = "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+
+[tool.cibuildwheel.environment]
+WITH_XML2_CONFIG = "$DEPENDENCIES/installed/bin/xml2-config"
+WITH_XSLT_CONFIG = "$DEPENDENCIES/installed/bin/xslt-config"
+
+[tool.cibuildwheel.android]
+repair-wheel-command = "auditwheel repair --ldpaths {ldpaths}:$DEPENDENCIES/installed/lib -w {dest_dir} {wheel}"

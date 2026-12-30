@@ -1,0 +1,16 @@
+# Written in Rust, without C libraries.
+[package]
+version = "5.1.0"
+url = "https://files.pythonhosted.org/packages/56/71/ec2b7986aa3de83aa66d64a7e7d151efef639fba5d731b6cb2001d141b3b/bcrypt-5.1.0.tar.gz"
+sha256 = "2af663381d5f8846b05b05b375ec6f86f6d483990f4b902e95cf287ed86a8e77"
+
+[tool.cibuildwheel.ios]
+xbuild-tools = ["cargo", "rustc"]
+
+# Android's Python comes with this library.
+[tool.cibuildwheel.android]
+repair-wheel-command = "auditwheel repair --ldpaths {ldpaths} --exclude libpython3.so -w {dest_dir} {wheel}"
+
+# For phones with memory pages of 16 KB. setuptools-rust, unlike maturin, doesn't ask the linker for that by itself.
+[tool.cibuildwheel.android.environment]
+RUSTFLAGS = "-C link-arg=-Wl,-z,max-page-size=16384"

@@ -1,0 +1,8 @@
+# Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
+libraryVersion=$version
+pythonVersion=$python_version
+androidAbis=$android_abis
+
+android.useAndroidX=true
+org.gradle.jvmargs=-Xmx2g
+org.gradle.configuration-cache=true

@@ -1,0 +1,36 @@
+Three changes to build lxml for phones:
+
+- For Android, cibuildwheel makes Python believe it runs there. Python then looks for Android's shell, but the commands
+  run on this computer.
+- cibuildwheel asks for lxml's build requirements before it compiles libxml2. That question needs no libxml2.
+- lxml links iconv only on Windows, but a static libxml2 needs it everywhere.
+
+--- a/setupinfo.py
++++ b/setupinfo.py
+@@ -270,7 +270,7 @@
+         standard_libs.append('rt')
+     if not OPTION_BUILD_LIBXML2XSLT:
+         standard_libs.append('z')
+-    standard_libs.append('m')
++    standard_libs += ['m', 'iconv']
+ 
+     if sys.platform in ('win32',):
+         libs = ['libxslt', 'libexslt', 'libxml2', 'iconv']
+@@ -360,7 +360,7 @@
+     if args:
+         cmd = ' '.join((cmd,) + args)
+ 
+-    p = subprocess.Popen(cmd, shell=True,
++    p = subprocess.Popen(cmd, shell=True, executable='/bin/sh',
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+     stdout_data, errors = p.communicate()
+ 
+@@ -431,7 +431,7 @@
+             return xml2_version, xslt_version
+ 
+     # One or both build dependencies not found. Fail on Linux platforms only.
+-    if sys.platform.startswith('win'):
++    if sys.platform.startswith('win') or 'egg_info' in sys.argv:
+         return '', ''
+     print("Error: Please make sure the libxml2 and libxslt development packages are installed.")
+     sys.exit(1)

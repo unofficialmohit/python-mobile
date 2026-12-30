@@ -1,0 +1,49 @@
+[package]
+version = "2.1.1"
+url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+sha256 = "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"
+
+[[download]]
+name = "libffi"
+target = "ios_arm64_iphoneos"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/libFFI-3.4.7-2/libffi-3.4.7-2-iphoneos.arm64.tar.gz"
+sha256 = "4b20898346fb5b0875f30596d98a62d418acc225ad0a518fdf440d8496ec6b71"
+
+[[download]]
+name = "libffi"
+target = "ios_arm64_iphonesimulator"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/libFFI-3.4.7-2/libffi-3.4.7-2-iphonesimulator.arm64.tar.gz"
+sha256 = "f53aa93753df9ba910c2895da017f3313bb0cf8bb88b7e6992bf3aacd3b4342d"
+
+[[download]]
+name = "libffi"
+target = "ios_x86_64_iphonesimulator"
+url = "https://github.com/beeware/cpython-apple-source-deps/releases/download/libFFI-3.4.7-2/libffi-3.4.7-2-iphonesimulator.x86_64.tar.gz"
+sha256 = "77059c87664b8aeb7f83974c01690e6e31f2472aba3b464f6fa6c78f095f08bf"
+
+[[download]]
+name = "libffi"
+target = "android_arm64_v8a"
+url = "https://github.com/beeware/cpython-android-source-deps/releases/download/libffi-3.4.4-3/libffi-3.4.4-3-aarch64-linux-android.tar.gz"
+sha256 = "9f2c0255ce025c177d44db16174ad5158c7560efe3c7ef0c8c0c64b2196e6a9d"
+
+[[download]]
+name = "libffi"
+target = "android_x86_64"
+url = "https://github.com/beeware/cpython-android-source-deps/releases/download/libffi-3.4.4-3/libffi-3.4.4-3-x86_64-linux-android.tar.gz"
+sha256 = "4daa87ab39ca065273aca85b31e25fbb60d899eb2d8e9ef1fb13e9a8247f1bd2"
+
+# FFI_AVAILABLE_APPLE makes cffi take its callbacks from libffi, whose ready-made ones iOS allows. Its own way writes code
+# into memory at run time: that works in the simulator, but a real iPhone ends the app.
+# libffi's ready-made callbacks. Without them iOS ends the app at the first callback, which no simulator shows.
+[[required-symbol]]
+target = "ios_arm64_iphoneos"
+name = "_ffi_closure_trampoline_table_page"
+
+[tool.cibuildwheel.ios.environment]
+CFLAGS = "-DFFI_AVAILABLE_APPLE -I$DEPENDENCIES/libffi/include"
+LDFLAGS = "-L$DEPENDENCIES/libffi/lib"
+PKG_CONFIG = "false" # otherwise it finds macOS's libffi
+
+[tool.cibuildwheel.android.environment]
+PKG_CONFIG_PATH = "$DEPENDENCIES/libffi/lib/pkgconfig"

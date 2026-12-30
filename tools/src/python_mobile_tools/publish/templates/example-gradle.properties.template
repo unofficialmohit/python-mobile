@@ -1,0 +1,10 @@
+# Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
+libraryVersion=$version
+
+# what this repository built, in place of the published files; an app outside this repository doesn't need it
+python-mobile.tools=../../build/tools/python_mobile_tools-$version-py3-none-any.whl
+python-mobile.packages=../../build/packages
+
+android.useAndroidX=true
+org.gradle.jvmargs=-Xmx2g
+org.gradle.configuration-cache=true

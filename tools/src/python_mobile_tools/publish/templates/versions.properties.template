@@ -1,0 +1,5 @@
+# Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
+library=$version
+python=$python_series
+uv=$uv_version
+$uv_files

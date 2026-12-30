@@ -1,0 +1,54 @@
+# PyPI has it for iOS, but not for Android.
+platforms = ["android"]
+
+[package]
+version = "13.0.0"
+url = "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+sha256 = "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+
+# The versions that Pillow's own wheels are built with: see .github/dependencies.json in its repository
+[[download]]
+name = "libjpeg-turbo"
+url = "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0.tar.gz"
+sha256 = "6f30092cef9fb839779646608f4ee14ae3cbac989c47fa05e841b0841f09878e"
+
+[[download]]
+name = "openjpeg"
+url = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.4.tar.gz"
+sha256 = "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a"
+
+[[download]]
+name = "libtiff"
+url = "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.xz"
+sha256 = "4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88"
+
+[[download]]
+name = "libwebp"
+url = "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz"
+sha256 = "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564"
+
+[[download]]
+name = "freetype"
+url = "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz"
+sha256 = "36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
+
+[[download]]
+name = "lcms2"
+url = "https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz"
+sha256 = "bfc54f7bab59fbc921012014a8032e4cba4abd46db47d46b76416a8c0b2815c8"
+
+[[download]]
+name = "libavif"
+url = "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz"
+sha256 = "2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d"
+
+# The version in libavif's ext/aom.cmd
+[[download]]
+name = "libaom"
+url = "https://storage.googleapis.com/aom-releases/libaom-3.14.1.tar.gz"
+sha256 = "44bf90dbd23e734d50e70a8c41c285193922938bd0d3bc2ee56764d181d55ef5"
+
+# Without raqm, which joins the letters of scripts such as Arabic and Hindi.
+[tool.cibuildwheel.android]
+config-settings = "platform-guessing=disable avif=enable raqm=disable imagequant=disable xcb=disable jpeg=enable jpeg2000=enable tiff=enable webp=enable freetype=enable lcms=enable"
+repair-wheel-command = "auditwheel repair --ldpaths {ldpaths}:$DEPENDENCIES/installed/lib -w {dest_dir} {wheel}"

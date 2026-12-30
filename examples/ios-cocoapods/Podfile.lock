@@ -1,0 +1,22 @@
+PODS:
+  - python-mobile (0.1.0)
+  - PythonPackages (1.0.0):
+    - python-mobile (~> 0.1.0)
+
+DEPENDENCIES:
+  - python-mobile (from `../..`)
+  - PythonPackages (from `../ios-shared/PythonPackages`)
+
+EXTERNAL SOURCES:
+  python-mobile:
+    :path: "../.."
+  PythonPackages:
+    :path: "../ios-shared/PythonPackages"
+
+SPEC CHECKSUMS:
+  python-mobile: 28565644397a04e2f4c3dc81e4f66c54c99617e2
+  PythonPackages: 66c73d543584f0fcb9a7e93a863bd9bcd8639f03
+
+PODFILE CHECKSUM: 72041c029d0766311cccad725708e660c6c46614
+
+COCOAPODS: 1.16.2

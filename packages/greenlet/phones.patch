@@ -1,0 +1,18 @@
+Leaves out the two compiled modules that only greenlet's own tests use: on iOS each would become a framework in the app.
+On Android, the C++ library goes into greenlet's module, because the system has none that apps may use.
+
+--- a/setup.py
++++ b/setup.py
+@@ -194,6 +194,12 @@
+     ]
+ 
+ 
++if sys.platform in ('android', 'ios'):
++    del ext_modules[1:]
++if sys.platform == 'android':
++    ext_modules[0].extra_link_args.append('-static-libstdc++')
++
++
+ setup(
+     package_dir={'': 'src'},
+     packages=find_packages('src'),
