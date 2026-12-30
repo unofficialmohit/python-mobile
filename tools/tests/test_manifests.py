@@ -24,16 +24,16 @@ def test_write_changes_only_what_is_outdated(project: Project) -> None:
 
 
 def test_unreleased_version_uses_the_local_binaries(repository: Project) -> None:
-    versions = dataclasses.replace(repository.versions, ios_checksums={})
+    versions = dataclasses.replace(repository.versions, artifacts={})
     assert "checksums: [String: String] = [:]\n" in render(versions)["Package.swift"]
 
 
 def test_released_version_points_to_its_own_files(repository: Project) -> None:
     versions = dataclasses.replace(
-        repository.versions, library="1.2.0", ios_checksums={"Python": "abc"}
+        repository.versions, library="1.2.0", artifacts={"Python.xcframework.zip": "abc"}
     )
     files = render(versions)
-    assert '[\n  "Python": "abc",\n]' in files["Package.swift"]
+    assert '[String: String] = ["Python": "abc"]\n' in files["Package.swift"]
     assert "/releases/download/1.2.0" in files["Package.swift"]
     assert "s.version = '1.2.0'" in files["python-mobile.podspec"]
     assert "libraryVersion=1.2.0\n" in files["android/gradle.properties"]

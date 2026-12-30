@@ -33,7 +33,7 @@ android {
         }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
-    publishing { singleVariant("release") { withSourcesJar() } }
+    publishing { singleVariant("release") { withSourcesJar(); withJavadocJar() } }
 }
 
 androidComponents {
@@ -74,6 +74,17 @@ publishing {
                     name = "MIT"
                     url = "https://opensource.org/license/mit"
                 }
+            }
+            developers {
+                developer {
+                    id = "unofficialmohit"
+                    name = "python-mobile contributors"
+                    url = "https://github.com/unofficialmohit"
+                }
+            }
+            scm {
+                url = "https://github.com/unofficialmohit/python-mobile"
+                connection = "scm:git:https://github.com/unofficialmohit/python-mobile.git"
             }
         }
     }

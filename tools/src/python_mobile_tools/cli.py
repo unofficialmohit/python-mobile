@@ -3,6 +3,7 @@
 import argparse
 import logging
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -13,7 +14,9 @@ from python_mobile_tools.package import (
     python_framework,
 )
 from python_mobile_tools.project import Project
-from python_mobile_tools.publish import manifests
+from python_mobile_tools.publish import assets, manifests, release
+from python_mobile_tools.publish.maven_central import MavenCentral, bundle
+from python_mobile_tools.sources import python_org
 from python_mobile_tools.verify import android_emulator, ios_simulator
 
 if TYPE_CHECKING:
@@ -22,7 +25,11 @@ if TYPE_CHECKING:
 
     from python_mobile_tools.verify.results import Outcome
 
+    type Command = Callable[[Project, Namespace], int]
+
 log = logging.getLogger("python-mobile-tools")
+
+PARTS = {"ios": assets.pack_ios, "android": assets.pack_android, "tools": assets.pack_tools}
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -37,7 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python-mobile-tools", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    def add(name: str, run: Callable[[Project, Namespace], int], about: str) -> ArgumentParser:
+    def add(name: str, run: Command, about: str) -> ArgumentParser:
         command = commands.add_parser(name, help=about)
         command.set_defaults(run=run)
         return command
@@ -57,7 +64,24 @@ def _parser() -> argparse.ArgumentParser:
     verify_ios.add_argument("manager", choices=sorted(ios_simulator.EXAMPLES))
     render = add("render", _render, "update the generated files from versions.toml")
     render.add_argument("--check", action="store_true", help="only report outdated files")
+    _add_release_commands(add)
     return parser
+
+
+def _add_release_commands(add: Callable[[str, Command, str], ArgumentParser]) -> None:
+    newer = add("next-python", _next_python, "print the Python version to update to, if any")
+    newer.add_argument(
+        "--series", action="store_true", help="look for a later series, such as 3.16"
+    )
+    prepare = add("prepare-release", _prepare_release, "raise the version, and print it")
+    prepare.add_argument("version", help="major, minor, patch or an exact version")
+    prepare.add_argument("--python", help="also update to this version of Python")
+    pack = add("pack-release", _pack_release, "collect finished files in build/release")
+    pack.add_argument("part", choices=sorted(PARTS))
+    add("finish-release", _finish_release, "put the hashes of the packed files into the manifests")
+    maven = add("maven-central", _maven_central, "upload the Android library, or publish an upload")
+    maven.add_argument("step", choices=["upload", "publish", "drop"])
+    maven.add_argument("deployment", nargs="?", help="what `upload` printed, for the other steps")
 
 
 def _build_ios(project: Project, _: Namespace) -> int:
@@ -106,6 +130,41 @@ def _render(project: Project, options: Namespace) -> int:
             path.relative_to(project.root),
         )
     return 1 if stale else 0
+
+
+def _next_python(project: Project, options: Namespace) -> int:
+    find = python_org.next_series if options.series else python_org.next_patch
+    return _print(find(project.versions) or "")
+
+
+def _prepare_release(project: Project, options: Namespace) -> int:
+    today = datetime.now(tz=UTC).date()
+    return _print(release.prepare(project, options.version, options.python, today))
+
+
+def _pack_release(project: Project, options: Namespace) -> int:
+    PARTS[options.part](project)
+    return 0
+
+
+def _finish_release(project: Project, _: Namespace) -> int:
+    log.info("The release is complete. Its text is in %s", release.finish(project))
+    return 0
+
+
+def _maven_central(project: Project, options: Namespace) -> int:
+    account = MavenCentral.from_environment()
+    if options.step == "upload":
+        name = f"python-mobile {project.versions.library}"
+        return _print(account.upload(bundle(project.release / "maven"), name))
+    (account.publish if options.step == "publish" else account.drop)(options.deployment)
+    return 0
+
+
+def _print(result: str) -> int:
+    """Write a result for the workflow that started this. Everything else goes to the error output."""
+    sys.stdout.write(f"{result}\n")
+    return 0
 
 
 def _report(name: str, results: list[Outcome]) -> int:

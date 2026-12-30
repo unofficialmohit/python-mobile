@@ -1,15 +1,18 @@
 """Renders the files that repeat what versions.toml says."""
 
-import json
 from importlib import resources
 from string import Template
 from typing import TYPE_CHECKING
+
+from python_mobile_tools.publish.assets import FOR_COCOAPODS
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from python_mobile_tools.project import Project, Versions
 
+PODSPEC = "python-mobile.podspec"
+XCFRAMEWORK = ".xcframework.zip"
 GRADLE_PLUGIN = (
     "android/gradle-plugin/src/main/resources/io/github/unofficialmohit/pythonmobile/gradle"
 )
@@ -24,7 +27,14 @@ def render(versions: Versions) -> dict[str, str]:
         "ios_target": versions.ios_deployment_target,
         "ios_major": versions.ios_deployment_target.split(".", 1)[0],
         "android_abis": ",".join(versions.android),
-        "checksums": _swift_dictionary(versions.ios_checksums),
+        "checksums": _swift_dictionary(
+            {
+                name.removesuffix(XCFRAMEWORK): digest
+                for name, digest in versions.artifacts.items()
+                if name.endswith(XCFRAMEWORK)
+            }
+        ),
+        "pod_source": _pod_source(versions),
         "python_series": versions.python_series,
         "uv_version": next(iter(versions.uv.values())).version,
         "uv_files": "\n".join(
@@ -35,7 +45,7 @@ def render(versions: Versions) -> dict[str, str]:
     }
     return {
         "Package.swift": _fill("Package.swift.template", values),
-        "python-mobile.podspec": _fill("podspec.template", values),
+        PODSPEC: _fill("podspec.template", values),
         "android/gradle.properties": _fill("gradle.properties.template", values),
         f"{GRADLE_PLUGIN}/versions.properties": _fill("versions.properties.template", values),
         "examples/android/gradle.properties": _fill("example-gradle.properties.template", values),
@@ -68,8 +78,15 @@ def _contents(project: Project) -> dict[str, str]:
 
 
 def _swift_dictionary(values: dict[str, str]) -> str:
-    lines = "".join(f"  {json.dumps(key)}: {json.dumps(value)},\n" for key, value in values.items())
-    return f"[\n{lines}]" if lines else "[:]"
+    # in one line, because swift-format wants that for as long as it fits
+    entries = ", ".join(f'"{key}": "{value}"' for key, value in values.items())
+    return f"[{entries or ':'}]"
+
+
+def _pod_source(versions: Versions) -> str:
+    url = f"{versions.repository}/releases/download/{versions.library}/{FOR_COCOAPODS}"
+    digest = versions.artifacts.get(FOR_COCOAPODS)
+    return f"{{ :http => '{url}'" + (f", :sha256 => '{digest}' }}" if digest else " }")
 
 
 def _fill(template: str, values: dict[str, str]) -> str:

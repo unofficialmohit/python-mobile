@@ -34,7 +34,8 @@ class Versions:
     bundled: tuple[Download, ...]
     uv: dict[str, Download]
     """The program for each kind of computer, such as `macos-aarch64`."""
-    ios_checksums: dict[str, str]
+    artifacts: dict[str, str]
+    """The hashes of the published zip files by name. Empty until this version is released."""
 
     @property
     def python_series(self) -> str:
@@ -62,7 +63,7 @@ class Versions:
                 computer: Download(name="uv", version=data["uv"]["version"], **entry)
                 for computer, entry in data["uv"]["files"].items()
             },
-            ios_checksums=dict(data.get("artifacts", {}).get("ios", {})),
+            artifacts={name: digest for name, digest in data["artifacts"].items() if digest},
         )
 
 
@@ -111,6 +112,11 @@ class Project:
     @property
     def ios_artifacts(self) -> Path:
         return self.ios_build / "artifacts"
+
+    @property
+    def release(self) -> Path:
+        """Everything that a release publishes."""
+        return self.root / "build" / "release"
 
     @property
     def android_build(self) -> Path:

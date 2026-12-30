@@ -1,0 +1,3 @@
+rules:
+  self-repository:
+    disable: true # wants `$/` in place of `./`, which actionlint doesn't know yet. With `./` it checks the inputs too

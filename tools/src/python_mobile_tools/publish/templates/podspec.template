@@ -7,7 +7,7 @@ Pod::Spec.new do |s|
   s.homepage = '$repository'
   s.license = { :type => 'MIT', :file => 'LICENSE' }
   s.author = 'python-mobile contributors'
-  s.source = { :git => '$repository.git', :tag => s.version.to_s }
+  s.source = $pod_source
 
   s.platform = :ios, '$ios_target'
   s.swift_versions = ['6.0']

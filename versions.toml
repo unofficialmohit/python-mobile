@@ -65,5 +65,7 @@ sha256 = "bf2aa77b0798ddc74520593c4a89f37deca603761eec08a792587a934f42ecb3"
 url = "https://files.pythonhosted.org/packages/e6/65/a1ecdbc0a69e69aaa5774e78c91db1574936e6a0c28de130b3e23f28ca23/uv-0.14.0-py3-none-win_arm64.whl"
 sha256 = "f16a8c333b11056609b5827f2ea7fe863fd73b6110cc8626bcb4ff1e848f34c5"
 
-# SwiftPM checksums of the published XCFramework zips. Empty until the first release.
-[artifacts.ios]
+# sha256: of the zip files that Swift Package Manager and CocoaPods download. Empty until this version is released.
+[artifacts]
+"Python.xcframework.zip" = ""
+"python-mobile-cocoapods.zip" = ""

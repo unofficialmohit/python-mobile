@@ -1,7 +1,7 @@
 # python-mobile: implementation plan
 
 Status: phases 0 to 3 were approved on 2026-12-29 and are built. Section 10 says what is left in them.
-Phase 4 was finished on 2026-12-30. Phases 5 and 6 have not started.
+Phase 4 was finished on 2026-12-30. Phase 5 is being built, and nothing is published yet. Phase 6 has not started.
 
 `python-mobile` puts a full CPython inside iOS and Android apps. An app adds one dependency (Swift Package Manager,
 CocoaPods or Gradle) and calls Python. There are no Xcode script phases of ours, no project-patching scripts and no
@@ -231,7 +231,9 @@ GitHub can't notify this repository about a tag in `python/cpython`, so a schedu
 3. Update `versions.toml` and regenerate the manifests.
 4. Build CPython and every package, then run the device tests on simulator and emulator.
 5. All green: raise the minor version, tag, and publish to SPM, CocoaPods and Maven.
-6. Anything red: publish nothing and open an issue with the failing log. The current version stays the latest.
+6. Anything red: publish nothing and open an issue that links to the failed job. The current version stays the latest.
+
+[RELEASING.md](RELEASING.md) describes how this works in detail, and what it needs.
 
 **Version numbers**
 
@@ -239,7 +241,7 @@ GitHub can't notify this repository about a tag in `python/cpython`, so a schedu
 | --- | --- | --- |
 | New Python patch (3.15.3 → 3.15.4) | 1.2.0 → 1.3.0 | Automatic |
 | Fix in this library, or a package update | 1.2.0 → 1.2.1 | Normal release |
-| New Python series (3.15 → 3.16) | 1.x → 2.0.0 | Automatic pull request, you approve (agreed 2026-12-29) |
+| New Python series (3.15 → 3.16) | 1.x → 2.0.0 | You approve it (agreed 2026-12-29). An automatic issue reports the new series; a pull request would only fail, because packages and settings need work by hand |
 
 The last row differs from "always raise the minor version", on purpose. Compiled packages built for 3.15 don't load in
 3.16, and SPM and CocoaPods install minor updates by themselves. A minor bump there would break existing apps.
@@ -249,7 +251,7 @@ points to its own files by checksum.
 
 ## 8. Publishing
 
-- **SPM:** Git tag plus XCFramework zips attached to the GitHub release.
+- **SPM:** Git tag plus an XCFramework zip attached to the GitHub release.
 - **CocoaPods:** the public index stopped accepting new pods and versions on 2 December 2026. This repository acts as
   its own index, which costs users one extra `source` line.
 - **Android:** Maven Central, which needs a free account and a signing key.
@@ -299,6 +301,8 @@ Each phase ends with a check that has to pass before the next one starts.
   versions 8.13 and 9.2 of Android's own plugin. The ten common packages are built, and each has a check that runs in
   the example apps. The CocoaPods example gets its packages through the line in its Podfile. All 40 checks
   pass on emulators with Android 7 and Android 16, also in CI. The run on real phones is open.
+- Phase 5: the release and the update watcher are built, and rehearsed on a Mac with an update from 3.15.2 to 3.15.3.
+  Open: a rehearsal on GitHub, the accounts, the first release, and the trial update that publishes by itself.
 
 ## 11. Risks
 
@@ -315,7 +319,8 @@ Each phase ends with a check that has to pass before the next one starts.
 
 ## 12. Needed from you
 
-1. To finish phase 0: push the repository to `github.com/unofficialmohit/python-mobile`, so that CI runs.
+1. Done: the repository is on `github.com/unofficialmohit/python-mobile`, and CI runs there.
 2. To finish phases 1 and 2: an iPhone, an Android phone, and an Apple Developer team for a test upload.
-3. Before phase 5: a Maven Central account, and a PyPI account for `python-mobile-tools`.
+3. To finish phase 5: a Maven Central account with a signing key, a PyPI account for `python-mobile-tools`, and a few
+   settings on GitHub. [RELEASING.md](RELEASING.md#set-it-up-once) lists the steps.
 4. Before phase 6: an npm account, and a decision on the package name.

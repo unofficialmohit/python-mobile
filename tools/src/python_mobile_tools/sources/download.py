@@ -36,15 +36,13 @@ def fetch(download: Download, folder: Path) -> Path:
     target = folder / download.filename
     if target.is_file() and sha256(target) == download.sha256:
         return target
-    if not download.url.startswith("https://"):
-        raise ValueError(f"{download.name}: only https downloads are allowed, not {download.url}")
 
     log.info("Downloading %s %s", download.name, download.version)
     folder.mkdir(parents=True, exist_ok=True)
     # a place of its own, because builds that run at the same time may download the same file
     with TemporaryDirectory(prefix=".download-", dir=folder) as temporary:
         partial = Path(temporary) / target.name
-        _save(download.url, partial)
+        save(download.url, partial)
         actual = sha256(partial)
         if actual != download.sha256:
             raise ChecksumError(
@@ -53,8 +51,13 @@ def fetch(download: Download, folder: Path) -> Path:
         return partial.replace(target)
 
 
-def _save(url: str, target: Path) -> None:
-    """Download a file, and start over when the connection breaks. A wrong address fails at once."""
+def save(url: str, target: Path) -> None:
+    """Download a file, and start over when the connection breaks. A wrong address fails at once.
+
+    Nothing here checks the contents: `fetch` does, for files whose hash is known.
+    """
+    if not url.startswith("https://"):
+        raise ValueError(f"Only https downloads are allowed, not {url}")
     for remaining in reversed(range(ATTEMPTS)):
         try:
             with (

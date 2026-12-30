@@ -1,0 +1,193 @@
+# Makes a version of python-mobile. docs/RELEASING.md explains how to start it and what it needs.
+name: Release
+run-name: Release${{ inputs.python && format(' with Python {0}', inputs.python) || '' }}${{ !inputs.publish && ' (rehearsal)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: major, minor, patch or an exact version such as 1.0.0
+        required: true
+        default: minor
+      python:
+        description: Also update to this version of Python, such as 3.15.4
+        default: ""
+      publish:
+        description: Publish it. Otherwise this is a rehearsal that only builds and tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: release
+        env:
+          VERSION: ${{ inputs.version }}
+          PYTHON: ${{ inputs.python }}
+        run: |
+          version=$(uv run --no-sync python-mobile-tools prepare-release "$VERSION" ${PYTHON:+--python "$PYTHON"})
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          git diff
+          git diff --binary > prepared.patch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prepared
+          path: prepared.patch
+          if-no-files-found: error
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/checks.yml
+    with:
+      prepared: true
+
+  assemble:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          prepared: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: build/release
+      - run: uv run --no-sync python-mobile-tools pack-release tools
+      - run: uv run --no-sync python-mobile-tools finish-release
+      - name: Keep the changes of the manifests
+        run: |
+          git add --all
+          git diff --cached --stat
+          git diff --cached --binary > build/release/finished.patch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: finished
+          path: build/release/
+          if-no-files-found: error
+
+  # Nothing before this job changes anything outside of the run, and nothing else in this repository has these rights
+  publish:
+    if: inputs.publish
+    needs: [prepare, assemble]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment: release
+    permissions:
+      contents: write
+      id-token: write # PyPI recognizes this workflow by it, so there is no password to store
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Refuse to publish something else than main
+        run: |
+          gh auth setup-git
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "::error::main isn't what this release was made from. Start it again, from main."
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: finished
+          path: build/release
+      - run: git apply --index build/release/finished.patch
+      - uses: ./.github/actions/setup
+
+      # Up to here and in the next two steps, everything can still be undone
+      - name: Upload the files to GitHub, as a draft
+        id: draft
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "Release $VERSION"
+          git push origin "HEAD:refs/heads/release-$VERSION"
+          gh release create "$VERSION" --draft --target "$(git rev-parse HEAD)" --title "python-mobile $VERSION" \
+            --notes-file build/release/notes.md build/release/files/*
+      - name: Let Maven Central check the Android library
+        id: maven
+        env:
+          MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+        run: |
+          gpg --batch --quiet --import <<<"$MAVEN_SIGNING_KEY"
+          deployment=$(uv run --no-sync python-mobile-tools maven-central upload)
+          echo "deployment=$deployment" >> "$GITHUB_OUTPUT"
+
+      # From here on, nothing can be undone. Each step makes only files public whose needs are public already
+      - name: Publish the command python-mobile on PyPI
+        run: uv publish --trusted-publishing always build/release/pypi/*
+      - name: Publish the release on GitHub
+        id: public
+        run: |
+          gh release edit "$VERSION" --draft=false --latest
+          git push origin HEAD:main
+          git push origin --delete "release-$VERSION"
+      - name: Publish the Android library on Maven Central
+        env:
+          DEPLOYMENT: ${{ steps.maven.outputs.deployment }}
+        run: uv run --no-sync python-mobile-tools maven-central publish "$DEPLOYMENT"
+
+      - name: Remove the draft and the upload if they can't become public
+        if: failure() && steps.draft.outcome != 'skipped' && steps.public.outcome == 'skipped'
+        env:
+          DEPLOYMENT: ${{ steps.maven.outputs.deployment }}
+        run: |
+          gh release delete "$VERSION" --yes || true
+          git push origin --delete "release-$VERSION" || true
+          if [[ -n "$DEPLOYMENT" ]]; then
+            uv run --no-sync python-mobile-tools maven-central drop "$DEPLOYMENT"
+          fi
+
+  # Nobody watches an automatic update, so its failure becomes an issue. While that is open, update.yml doesn't try again
+  report:
+    if: always() && inputs.publish && inputs.python != ''
+    needs: [prepare, checks, assemble, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PYTHON: ${{ inputs.python }}
+        run: |
+          # a job that got no computer is "cancelled". Then there's nothing to repair, and the next try may work
+          failed=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" --jq \
+            '.jobs[] | select(.conclusion == "failure" and (.name | endswith("all-checks-passed") | not)) | "- [\(.name)](\(.html_url))"')
+          if [[ -z "$failed" ]]; then
+            echo "No job failed."
+            exit 0
+          fi
+          gh issue create --title "Python $PYTHON: the update failed" --body "These jobs failed:
+
+          $failed
+
+          If \`publish\` isn't among them, nothing was published, and the version before stays the newest one.
+          docs/RELEASING.md says what to do otherwise.
+
+          The automatic update waits until this issue is closed. Then it tries again."

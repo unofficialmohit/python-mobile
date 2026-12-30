@@ -1,0 +1,51 @@
+# Looks for a new Python version every six hours, and starts a release with it.
+name: Update Python
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    if: github.repository == 'unofficialmohit/python-mobile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write # starts the release
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Start a release for a new patch version
+        run: |
+          python=$(uv run --no-sync python-mobile-tools next-python)
+          if [[ -z "$python" ]]; then
+            echo "There is no newer version."
+          elif [[ -z "$(gh release list --exclude-drafts --limit 1)" ]]; then
+            echo "::notice::Python $python is out, but the first release of python-mobile is made by hand."
+          elif gh issue list --limit 500 --json title --jq '.[].title' | grep --fixed-strings "Python $python:"; then
+            echo "::notice::Python $python waits until this issue is closed."
+          else
+            gh workflow run release.yml --field version=minor --field "python=$python" --field publish=true
+          fi
+      - name: Report a new series, which needs more than a new number
+        run: |
+          python=$(uv run --no-sync python-mobile-tools next-python --series)
+          if [[ -z "$python" ]]; then
+            echo "There is no later series."
+          elif gh issue list --state all --limit 500 --json title --jq '.[].title' | grep --fixed-strings "Python $python is out"; then
+            echo "It's reported already."
+          else
+            gh issue create --title "Python $python is out" --body "It belongs to a new series, so it needs a new major version: every compiled package has to be built again, and the packages have to support it."
+          fi

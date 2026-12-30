@@ -8,7 +8,7 @@ PyPI, list them in a `requirements.txt`.
 > emulator, and are not yet tested on real phones. More packages with compiled code come next. See the
 > [plan](docs/PLAN.md).
 
-- CPython 3.15.3 with its complete standard library: `ssl`, `sqlite3`, `ctypes`, `asyncio` and the rest.
+- CPython 3.15 with its complete standard library: `ssl`, `sqlite3`, `ctypes`, `asyncio` and the rest.
 - iOS 15 or later, on devices and on Apple silicon and Intel simulators.
 - Android 7 (API 24) or later, on 64-bit devices and emulators (`arm64-v8a`, `x86_64`).
 - HTTPS certificates and time zones are included, because phones give Python neither.
@@ -221,7 +221,7 @@ no `tkinter`, and packages can't be installed while the app runs.
 
 A new CPython patch release raises the minor version. A new CPython series such as 3.16 raises the major version,
 because compiled packages have to be rebuilt for it. Released files never change, so an app stays on the version it
-uses until you update it.
+uses until you update it. The [changelog](CHANGELOG.md) says which Python each version contains.
 
 ## Contributing
 

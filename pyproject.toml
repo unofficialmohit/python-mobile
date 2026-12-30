@@ -24,6 +24,7 @@ dev = [
     "python-mobile-runtime",
     "python-mobile-tools[build]",
     "ruff==0.17.8",
+    "sigstore==4.6.0",
     "zizmor==1.33.1",
 ]
 
@@ -56,7 +57,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**/*.py" = ["S101", "PLR2004", "ARG001", "SLF001", "FBT001", "INP001", "TC"]
 "tools/src/python_mobile_tools/shell.py" = ["S603"]          # the one place that starts processes
-"tools/src/python_mobile_tools/sources/download.py" = ["S310"] # the scheme is checked to be https
+"tools/src/python_mobile_tools/sources/*.py" = ["S310"]       # the scheme is checked to be https
 "device-tests/*.py" = ["INP001", "S101", "PLR2004"]           # loaded as plain modules inside the app
 
 [tool.ruff.lint.mccabe]

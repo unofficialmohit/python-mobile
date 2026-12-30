@@ -84,8 +84,10 @@ To test a binary that isn't released yet once a release exists, start Xcode with
 | `examples/` | Apps that run the device tests |
 
 `Package.swift`, `python-mobile.podspec`, both `gradle.properties` files and the plugin's `versions.properties` are
-generated. Edit their templates in
-`tools/src/python_mobile_tools/publish/templates/` instead.
+generated. Edit their templates in `tools/src/python_mobile_tools/publish/templates/` instead. The folder `Specs/`,
+which exists from the first release on, holds published files: never change them.
+
+[RELEASING.md](RELEASING.md) explains how a version is published.
 
 ## How the iOS binary is built
 

@@ -18,6 +18,7 @@ from python_mobile_tools.shell import CommandError
 from python_mobile_tools.sources.download import ChecksumError
 from python_mobile_tools.sync import cli, packages, xcode
 from python_mobile_tools.sync.packages import Chooser
+from python_mobile_tools.sync.settings import Settings
 
 IOS = ios_packages.IOS_TARGETS
 PHONE, SIMULATOR, INTEL = IOS
@@ -308,7 +309,9 @@ def test_creates_a_folder_for_spm_and_cocoapods(app: Path, own: OwnBuilds) -> No
     assert r"Frameworks/\($0).xcframework" in manifest
     podspec = (output / "PythonPackages.podspec").read_text(encoding="utf-8")
     assert "s.platform = :ios, '17.0'" in podspec
-    assert "s.dependency 'python-mobile', '~> 0.1.0'" in podspec
+    major, minor, _ = Settings.load().version.split(".")
+    compatible = f"{major}.0" if major != "0" else f"0.{minor}.0"
+    assert f"s.dependency 'python-mobile', '~> {compatible}'" in podspec
 
 
 def test_a_second_run_starts_from_the_same_versions(app: Path, own: OwnBuilds) -> None:

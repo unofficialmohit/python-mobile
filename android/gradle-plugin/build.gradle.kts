@@ -11,6 +11,11 @@ kotlin {
     compilerOptions { allWarningsAsErrors = true }
 }
 
+java { // Maven Central refuses a library without these
+    withSourcesJar()
+    withJavadocJar()
+}
+
 dependencies {
     compileOnly(libs.android.gradle.api) // the app brings its own version
     testImplementation(libs.junit)
@@ -42,6 +47,17 @@ publishing {
                     name = "MIT"
                     url = "https://opensource.org/license/mit"
                 }
+            }
+            developers {
+                developer {
+                    id = "unofficialmohit"
+                    name = "python-mobile contributors"
+                    url = "https://github.com/unofficialmohit"
+                }
+            }
+            scm {
+                url = "https://github.com/unofficialmohit/python-mobile"
+                connection = "scm:git:https://github.com/unofficialmohit/python-mobile.git"
             }
         }
     }

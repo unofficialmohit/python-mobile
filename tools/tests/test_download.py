@@ -118,7 +118,7 @@ def test_wrong_hash_leaves_nothing_behind(tmp_path: Path, requests: list[str]) -
 
 
 def test_refuses_plain_http(tmp_path: Path, requests: list[str]) -> None:
-    with pytest.raises(ValueError, match="only https"):
+    with pytest.raises(ValueError, match="Only https"):
         fetch(download("http://example.com/file.tar"), tmp_path)
     assert requests == []
 
