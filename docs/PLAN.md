@@ -1,7 +1,7 @@
 # python-mobile: implementation plan
 
 Status: phases 0 to 3 were approved on 2026-12-29 and are built. Section 10 says what is left in them.
-Phase 4 is built too, and only the Android 7 run on GitHub is open. Phases 5 and 6 have not started.
+Phase 4 was finished on 2026-12-30. Phases 5 and 6 have not started.
 
 `python-mobile` puts a full CPython inside iOS and Android apps. An app adds one dependency (Swift Package Manager,
 CocoaPods or Gradle) and calls Python. There are no Xcode script phases of ours, no project-patching scripts and no
@@ -286,8 +286,8 @@ Each phase ends with a check that has to pass before the next one starts.
 | 6 | React Native package, tested with Django, Flask, FastAPI and other major libraries (section 6) | A React Native example app uses each of them on both platforms, on real devices. On Android, Python runs in its own process |
 
 **What is left:**
-- Phase 0: CI passes for iOS and Android 16. On Android 7, installing the example app hung in its emulator; the tests
-  now copy an app before they install it.
+- Phase 0: nothing. The checks for iOS, Android 7 and Android 16 pass in CI. GitHub sometimes has no free Mac and
+  cancels the iOS job; that job then has to be started again.
 - Phase 1: passes in the simulator, and both example apps compile for a real iPhone. The run on a real iPhone is open.
 - Phase 2: passes on emulators with Android 7 and Android 16. `x86_64` passes in CI.
   The run on a real phone is open.
@@ -298,7 +298,7 @@ Each phase ends with a check that has to pass before the next one starts.
   built from source passes too. On Android, the Gradle plugin does the same during the build; complete apps pass with
   versions 8.13 and 9.2 of Android's own plugin. The ten common packages are built, and each has a check that runs in
   the example apps. The CocoaPods example gets its packages through the line in its Podfile. All 40 checks
-  pass on emulators with Android 7 and Android 16. Open: the Android 7 run in CI.
+  pass on emulators with Android 7 and Android 16, also in CI. The run on real phones is open.
 
 ## 11. Risks
 
