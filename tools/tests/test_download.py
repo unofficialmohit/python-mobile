@@ -1,8 +1,10 @@
 import hashlib
 import io
 import tarfile
+import threading
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from email.message import Message
 from pathlib import Path
 from urllib.error import HTTPError
@@ -37,6 +39,26 @@ def test_downloads_once(tmp_path: Path, requests: list[str]) -> None:
     assert first.read_bytes() == CONTENT
     assert fetch(download(), tmp_path / "new") == first
     assert len(requests) == 1
+
+
+def test_downloads_the_same_file_twice_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Builds of one package for several processors start together, and all need its source."""
+    together = threading.Barrier(3, timeout=10)
+
+    class Response(io.BytesIO):
+        def close(self) -> None:
+            if not self.closed:
+                together.wait()  # everybody has finished writing before anybody goes on
+            super().close()
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_, **__: Response(CONTENT))
+    with ThreadPoolExecutor(3) as pool:
+        files = list(pool.map(lambda _: fetch(download(), tmp_path), range(3)))
+    assert files == [tmp_path / "file.tar"] * 3
+    assert [path.name for path in tmp_path.iterdir()] == ["file.tar"]
+    assert files[0].read_bytes() == CONTENT
 
 
 def failing(error: Exception, times: int, monkeypatch: pytest.MonkeyPatch) -> list[str]:

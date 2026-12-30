@@ -8,11 +8,11 @@ import tarfile
 import urllib.error
 import urllib.request
 import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from python_mobile_tools.project import Download
 
 log = logging.getLogger(__name__)
@@ -41,15 +41,16 @@ def fetch(download: Download, folder: Path) -> Path:
 
     log.info("Downloading %s %s", download.name, download.version)
     folder.mkdir(parents=True, exist_ok=True)
-    partial = target.with_name(target.name + ".part")
-    _save(download.url, partial)
-    actual = sha256(partial)
-    if actual != download.sha256:
-        partial.unlink()
-        raise ChecksumError(
-            f"{download.filename}: expected sha256 {download.sha256}, got {actual}."
-        )
-    return partial.replace(target)
+    # a place of its own, because builds that run at the same time may download the same file
+    with TemporaryDirectory(prefix=".download-", dir=folder) as temporary:
+        partial = Path(temporary) / target.name
+        _save(download.url, partial)
+        actual = sha256(partial)
+        if actual != download.sha256:
+            raise ChecksumError(
+                f"{download.filename}: expected sha256 {download.sha256}, got {actual}."
+            )
+        return partial.replace(target)
 
 
 def _save(url: str, target: Path) -> None:
