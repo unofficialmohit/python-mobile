@@ -4,8 +4,8 @@ Python inside your iOS or Android app, as an ordinary dependency. Add it with Sw
 Gradle, and call Python from Swift or Kotlin. There is no build phase to add. To use packages from
 PyPI, list them in a `requirements.txt`.
 
-> **Status:** in development, nothing is released yet. Python and Scrapy work in the iOS simulator and the Android
-> emulator, and are not yet tested on real phones. More packages with compiled code come next. See the
+> **Status:** first versions. Every release passes its tests in the iOS simulator and the Android emulator, with Scrapy
+> among them. Tests on real phones are still open, so try your app on one before you publish it. See the
 > [plan](docs/PLAN.md).
 
 - CPython 3.15 with its complete standard library: `ssl`, `sqlite3`, `ctypes`, `asyncio` and the rest.
@@ -15,8 +15,6 @@ PyPI, list them in a `requirements.txt`.
 - Packages from PyPI, also large ones with compiled code such as Scrapy, lxml and cryptography.
 
 ## Install
-
-These lines work once the first version is released.
 
 **Swift Package Manager:** in Xcode choose File > Add Package Dependencies and enter
 `https://github.com/unofficialmohit/python-mobile`.

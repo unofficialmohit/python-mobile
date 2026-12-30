@@ -1,0 +1,44 @@
+# Tests the secrets and starts the first release, as soon as this file is on main. Delete it once that is public:
+# later releases start under Actions > Release, or from update.yml.
+name: First release
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/first-release.yml]
+
+permissions: {}
+
+concurrency:
+  group: first-release
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      actions: write
+    steps:
+      - name: Test the secrets before the long build
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          KEY: 70B74D89E4D444181D58AAECA1E1F50D1CF91A5F
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_SIGNING_KEY; do
+            [[ -n "${!name}" ]] || fail "The environment release has no secret named $name."
+          done
+          gpg --batch --quiet --import <<<"$MAVEN_SIGNING_KEY" || fail "MAVEN_SIGNING_KEY isn't a key."
+          echo test > file
+          gpg --batch --local-user "$KEY!" --armor --detach-sign file || fail "MAVEN_SIGNING_KEY isn't the key on the key server."
+          token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 --wrap=0)
+          curl --fail --silent --show-error --header "Authorization: Bearer $token" \
+            "https://central.sonatype.com/api/v1/publisher/published?namespace=io.github.unofficialmohit&name=python-mobile&version=0.1.0" \
+            || fail "Maven Central doesn't accept the token."
+      - name: Start the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main --field version=0.1.0 --field publish=true
