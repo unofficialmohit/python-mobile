@@ -5,17 +5,13 @@ import os
 import sys
 import threading
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from python_mobile_tools.shell import run
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-
 
 log = logging.getLogger(__name__)
 
 PACKAGES_NDK = "27.3.13750724"  # the one in the android-env.sh of the official Python build
+ADB_TIMEOUT = 300.0
 _INSTALLING = threading.Lock()
 
 
@@ -49,23 +45,21 @@ def install_ndk() -> None:
         run(["sh", "-c", script, manager, sdk, f"ndk;{PACKAGES_NDK}"])
 
 
-def gradle(
-    project: Path, *tasks: str, log_file: Path, env: Mapping[str, str] | None = None
-) -> None:
+def gradle(project: Path, *tasks: str, log_file: Path) -> None:
     """Run tasks of the Gradle project in a folder."""
     folder = str(sdk_folder())
     run(
         [project / "gradlew", "--console=plain", *tasks],
         cwd=project,
         # Gradle refuses to start when the older variable names another SDK
-        env={"ANDROID_HOME": folder, "ANDROID_SDK_ROOT": folder, **(env or {})},
+        env={"ANDROID_HOME": folder, "ANDROID_SDK_ROOT": folder},
         log_file=log_file,
     )
 
 
 def adb(*arguments: str | Path) -> str:
-    """Run one adb command."""
-    return run([sdk_folder() / "platform-tools" / "adb", *arguments])
+    """Run one adb command, which must end within five minutes."""
+    return run([sdk_folder() / "platform-tools" / "adb", *arguments], timeout=ADB_TIMEOUT)
 
 
 def running_emulator() -> str:

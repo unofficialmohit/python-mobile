@@ -95,6 +95,7 @@ class FakeDevice:
             return "List of devices attached\nadb-PHONE\tdevice\nemulator-5554\tdevice\n"
         assert words[:2] == ["-s", "emulator-5554"]
         self.commands.append(words[2])
+        assert words[2] != "install" or "--no-streaming" in words
         if "packages" in words:
             return f"package:{android_emulator.APPLICATION}\n" if self.installed else ""
         return next(self.logs) if "-d" in words else ""
@@ -134,14 +135,25 @@ def test_phones_are_not_emulators(monkeypatch: pytest.MonkeyPatch) -> None:
         android_sdk.running_emulator()
 
 
-def test_kotlin_tests_are_limited_to_the_emulator(
+def test_kotlin_tests_run_only_on_the_emulator(
     project: Project, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    seen: dict[str, object] = {}
-    monkeypatch.setattr(android_emulator, "running_emulator", lambda: "emulator-1")
-    monkeypatch.setattr(android_emulator, "gradle", lambda *_, **options: seen.update(options))
+    device = FakeDevice(installed=False)
+    outputs = ["\nTime: 0.4\n\nOK (13 tests)\n", "FAILURES!!!\nTests run: 13\n", "OK (0 tests)\n"]
+
+    def adb(*arguments: object) -> str:
+        answer = device.adb(*arguments)
+        return outputs.pop(0) if "instrument" in arguments else answer
+
+    for module in (android_sdk, android_emulator):
+        monkeypatch.setattr(module, "adb", adb)
+    monkeypatch.setattr(android_emulator, "gradle", lambda *_, **__: None)
     android_emulator.run_kotlin_tests(project)
-    assert seen["env"] == {"ANDROID_SERIAL": "emulator-1"}
+    assert device.commands == ["shell", "install", "shell"]
+
+    while outputs:
+        with pytest.raises(RuntimeError, match="Kotlin tests failed"):
+            android_emulator.run_kotlin_tests(project)
 
 
 def test_missing_android_sdk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -182,8 +194,8 @@ def test_gradle_finds_the_sdk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(
         android_sdk, "run", lambda command, **options: calls.append((command, options))
     )
-    android_sdk.gradle(tmp_path, ":a", log_file=tmp_path / "log", env={"X": "1"})
+    android_sdk.gradle(tmp_path, ":a", log_file=tmp_path / "log")
     command, options = calls[0]
     assert command == [tmp_path / "gradlew", "--console=plain", ":a"]
     sdk = str(tmp_path)
-    assert options["env"] == {"ANDROID_HOME": sdk, "ANDROID_SDK_ROOT": sdk, "X": "1"}
+    assert options["env"] == {"ANDROID_HOME": sdk, "ANDROID_SDK_ROOT": sdk}
