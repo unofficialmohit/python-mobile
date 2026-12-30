@@ -55,6 +55,19 @@ jobs:
     with:
       prepared: true
 
+  # GitHub gives up on a job after 15 minutes without a free Mac. That says nothing about the code
+  retry:
+    needs: checks
+    if: failure() && github.run_attempt < 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run retry.yml --repo "$GITHUB_REPOSITORY" --field "run=$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   assemble:
     needs: checks
     runs-on: ubuntu-latest

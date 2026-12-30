@@ -57,6 +57,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     packages = add("build-packages", _build_packages, "compile the packages that have a recipe")
     packages.add_argument("platform", choices=["ios", "android"])
+    add("start-simulator", _start_simulator, "start an iPhone simulator without waiting for it")
     add("test-swift", _test_swift, "run the tests of the Swift package on a simulator")
     add("test-kotlin", _test_kotlin, "run the tests of the Android library on an emulator")
     add("verify-android", _verify_android, "run the device tests of the Android example app")
@@ -97,6 +98,11 @@ def _build_android(project: Project, _: Namespace) -> int:
 
 def _build_packages(project: Project, options: Namespace) -> int:
     own_packages.build(project, options.platform)
+    return 0
+
+
+def _start_simulator(_: Project, __: Namespace) -> int:
+    ios_simulator.start_simulator()
     return 0
 
 

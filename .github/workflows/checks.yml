@@ -73,15 +73,26 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           prepared: ${{ inputs.prepared }}
+      # a new simulator keeps the Mac busy for minutes, so it gets the time that the builds take
+      - run: uv run --no-sync python-mobile-tools start-simulator
       - run: xcrun swift-format lint --strict --recursive ios examples/ios-shared Package.swift
       - name: Reuse the compiled CPython
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cpython
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/ios/Python-*
           key: cpython-ios-${{ runner.arch }}-${{ hashFiles('versions.toml', 'tools/src/python_mobile_tools/build/*.py') }}
       - run: uv run --no-sync python-mobile-tools build-ios
+      # at once, because a job that fails later would lose it
+      - name: Keep the compiled CPython
+        if: steps.cpython.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ios/Python-*
+          key: ${{ steps.cpython.outputs.cache-primary-key }}
       - name: Reuse the compiled packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/wheels
           # a changed package is compiled again by itself, so an older cache still saves the others
@@ -89,6 +100,12 @@ jobs:
           restore-keys: wheels-${{ github.job }}-
       - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - run: uv run --no-sync python-mobile-tools build-packages ios
+      - name: Keep the compiled packages
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/wheels
+          key: ${{ steps.packages.outputs.cache-primary-key }}
       - run: uv run --no-sync python-mobile-tools verify-ios spm
       - run: uv run --no-sync python-mobile-tools verify-ios cocoapods
       - run: uv run --no-sync python-mobile-tools test-swift

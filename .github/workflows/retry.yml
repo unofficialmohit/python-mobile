@@ -1,0 +1,37 @@
+# Starts the job of a run again that got no computer. ci.yml and release.yml call it, because a run can't restart itself.
+name: Retry
+run-name: Retry ${{ inputs.run }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the run, from its address
+        required: true
+
+permissions: {}
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ inputs.run }}
+        run: |
+          until [[ "$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .status)" == completed ]]; do sleep 15; done
+          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN/jobs" --jq '.jobs[]')
+          failed=$(jq --raw-output 'select(.conclusion == "failure" and (.name | endswith("all-checks-passed") | not)) | .name' <<<"$jobs")
+          waiting=$(jq --raw-output 'select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id' <<<"$jobs")
+          if [[ -n "$failed" ]]; then
+            echo "::notice::Not started again, because a job failed: $failed"
+          elif [[ -z "$waiting" ]]; then
+            echo "::notice::Every job got a computer."
+          else
+            # with a job, GitHub also starts the ones again that need it
+            gh api --method POST "repos/$GH_REPO/actions/jobs/${waiting%%$'\n'*}/rerun"
+          fi

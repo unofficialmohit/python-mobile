@@ -10,7 +10,8 @@ python.org has published all files we use, it starts a release with the next min
 
 - The release checks that the files carry the signature of Python's release manager.
 - If a job fails, nothing is published. An issue names the job, and no new try starts while that issue is open.
-- If GitHub has no free Mac, nothing is published either. The next look, six hours later, starts again.
+- If GitHub has no free Mac, the job is started again by itself, up to four times. If that doesn't help, nothing is
+  published, and the next look, six hours later, starts again.
 - The first release is always made by hand. Until then, `update.yml` publishes nothing.
 - For a new series such as 3.16, it only opens an issue. That needs a new major version and work by hand.
 

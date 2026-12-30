@@ -23,13 +23,14 @@ def device(name: str, state: str = "Shutdown") -> dict[str, Any]:
     return {"name": name, "state": state, "udid": name.replace(" ", "-")}
 
 
-def test_prefers_a_booted_iphone() -> None:
+@pytest.mark.parametrize("state", ["Booting", "Booted"])
+def test_prefers_a_started_iphone(state: str) -> None:
     runtimes = {
         "com.apple.CoreSimulator.SimRuntime.watchOS-27-0": [device("iPhone impostor", "Booted")],
         "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
             device("iPad Air", "Booted"),
             device("iPhone 17"),
-            device("iPhone Air", "Booted"),
+            device("iPhone Air", state),
         ],
     }
     assert choose(runtimes)["name"] == "iPhone Air"

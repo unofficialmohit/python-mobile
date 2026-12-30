@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 RUN_TIMEOUT = 120.0
+STARTED = ("Booting", "Booted")
 BOOT_TIMEOUT = 900.0  # a new Mac on GitHub needed more than 5 minutes for its first start
 
 
@@ -97,18 +98,24 @@ def run_swift_tests(project: Project) -> None:
     )
 
 
-def booted_simulator() -> str:
-    """Return a running iPhone simulator, starting one when there is none."""
+def start_simulator() -> str:
+    """Start an iPhone simulator unless one is running, and return its number without waiting for it."""
     devices = json.loads(run(["xcrun", "simctl", "list", "devices", "available", "--json"]))
     device = choose(devices["devices"])
-    if device["state"] != "Booted":
+    if device["state"] not in STARTED:
         run(["xcrun", "simctl", "boot", device["udid"]])
-    run(["xcrun", "simctl", "bootstatus", device["udid"]], timeout=BOOT_TIMEOUT)
     return str(device["udid"])
 
 
+def booted_simulator() -> str:
+    """Return an iPhone simulator that is ready for use, starting one when there is none."""
+    device = start_simulator()
+    run(["xcrun", "simctl", "bootstatus", device], timeout=BOOT_TIMEOUT)
+    return device
+
+
 def choose(runtimes: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    """Pick a booted iPhone, otherwise any iPhone."""
+    """Pick an iPhone that is started already, otherwise any iPhone."""
     phones = [
         device
         for runtime, devices in runtimes.items()
@@ -118,7 +125,7 @@ def choose(runtimes: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     ]
     if not phones:
         raise RuntimeError("Xcode has no iPhone simulator: add one in its settings.")
-    return next((device for device in phones if device["state"] == "Booted"), phones[0])
+    return next((device for device in phones if device["state"] in STARTED), phones[0])
 
 
 def _build(project: Project, example: Example, folder: Path, device: str) -> Path:

@@ -16,7 +16,7 @@ TAIL_LINES = 40
 
 
 class CommandError(RuntimeError):
-    """A program failed; the message ends with the last lines it wrote."""
+    """A program failed or took too long; the message ends with the last lines it wrote."""
 
 
 def run(
@@ -33,24 +33,34 @@ def run(
     """
     arguments = [str(part) for part in command]
     log.info("$ %s", shlex.join(arguments))
-    result = subprocess.run(
-        arguments,
-        cwd=cwd,
-        env={**os.environ, **(env or {})},
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        errors="replace",
-        check=False,
-        timeout=timeout,
-    )
+    try:
+        result = subprocess.run(
+            arguments,
+            cwd=cwd,
+            env={**os.environ, **(env or {})},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            check=False,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        # these are bytes, even though the program's output is read as text
+        output = (error.output or b"").decode("utf-8", errors="replace")
+        raise CommandError(
+            f"{arguments[0]} was stopped after {timeout:.0f} seconds\n{_tail(output)}"
+        ) from error
     if log_file is not None:
         log_file.parent.mkdir(parents=True, exist_ok=True)
         log_file.write_text(result.stdout, encoding="utf-8")
     if result.returncode != 0:
-        tail = "\n".join(result.stdout.splitlines()[-TAIL_LINES:])
         where = f" (full log: {log_file})" if log_file else ""
         raise CommandError(
-            f"{arguments[0]} failed with exit code {result.returncode}{where}\n{tail}"
+            f"{arguments[0]} failed with exit code {result.returncode}{where}\n{_tail(result.stdout)}"
         )
     return result.stdout
+
+
+def _tail(output: str) -> str:
+    return "\n".join(output.splitlines()[-TAIL_LINES:])
