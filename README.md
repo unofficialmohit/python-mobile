@@ -43,7 +43,7 @@ plugins {
 }
 ```
 
-It works with versions 8 and 9 of the Android Gradle plugin; complete apps are tested with 8.13 and 9.2, and with
+It works with versions 8 and 9 of the Android Gradle plugin; complete apps are tested with 8.13 and 9.5, and with
 `compileSdk` 34 to 37.
 
 Python has no 32-bit version for Android. If your app contains other native libraries, limit it to the processors that
