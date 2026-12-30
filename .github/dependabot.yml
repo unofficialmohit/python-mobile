@@ -21,3 +21,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      # A new Android Gradle plugin often needs a newer Gradle, so it can't pass CI on its own
+      gradle:
+        patterns: ["*"]
