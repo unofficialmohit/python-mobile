@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 RUN_TIMEOUT = 120.0
+BOOT_TIMEOUT = 900.0  # a new Mac on GitHub needed more than 5 minutes for its first start
 
 
 @dataclass(frozen=True)
@@ -102,7 +103,7 @@ def booted_simulator() -> str:
     device = choose(devices["devices"])
     if device["state"] != "Booted":
         run(["xcrun", "simctl", "boot", device["udid"]])
-    run(["xcrun", "simctl", "bootstatus", device["udid"]], timeout=300)
+    run(["xcrun", "simctl", "bootstatus", device["udid"]], timeout=BOOT_TIMEOUT)
     return str(device["udid"])
 
 
