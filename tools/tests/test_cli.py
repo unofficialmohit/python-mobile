@@ -56,8 +56,9 @@ def test_android_library_is_built_around_the_packaged_python(
     monkeypatch.setattr(python_android, "package", lambda _, prefixes: steps.append(prefixes))
     monkeypatch.setattr(android_library, "gradle", lambda *tasks, **_: steps.append(len(tasks)))
     monkeypatch.setattr(android_library, "run", lambda command: steps.append(command[1]))
+    monkeypatch.setattr(android_library, "check_jvm", lambda _: steps.append("jvm"))
     assert cli.main(["build-android"]) == 0
-    assert steps == ["prefixes", 3, "build"]
+    assert steps == ["prefixes", 3, "jvm", "build"]
 
 
 def test_build_packages_command(monkeypatch: pytest.MonkeyPatch) -> None:

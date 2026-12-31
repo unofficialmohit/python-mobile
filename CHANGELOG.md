@@ -5,6 +5,11 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The Gradle plugin works with JDK 17, which Android and React Native apps build with. Its file on Maven Central said
+  it needed Java 21, so Gradle on JDK 17 refused it.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

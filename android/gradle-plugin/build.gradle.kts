@@ -11,9 +11,18 @@ kotlin {
     compilerOptions { allWarningsAsErrors = true }
 }
 
-java { // Maven Central refuses a library without these
-    withSourcesJar()
+// Apps build with JDK 17, and Gradle refuses a plugin that was compiled for a newer JVM
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar() // Maven Central refuses a library without these
     withJavadocJar()
+}
+
+tasks.withType<JavaCompile>().configureEach { options.release = 17 }
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 }
 
 dependencies {
