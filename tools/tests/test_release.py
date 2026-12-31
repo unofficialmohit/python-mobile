@@ -182,6 +182,7 @@ def test_finishes_a_complete_release(built: Project) -> None:
     ]
     assert tomllib.loads((files / index_name("ios")).read_text())["packages"]["a"]
     assert (files / "a-android.whl").is_file()
+    assert (files / "python-mobile-9.1.0.aar").is_file()
 
 
 def test_releases_a_version_only_once(built: Project) -> None:

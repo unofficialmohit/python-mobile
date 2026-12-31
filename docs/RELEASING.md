@@ -31,7 +31,7 @@ Whatever `CHANGELOG.md` lists under "Unreleased" becomes the text of the release
 
 | Place | What | Used by |
 | --- | --- | --- |
-| Release on GitHub | Python for iOS as two zip files (Swift Package Manager, CocoaPods), and our compiled packages | iOS apps; `requirements.txt` on both platforms |
+| Release on GitHub | Python for iOS as two zip files (Swift Package Manager, CocoaPods), our compiled packages, and a copy of the Android library | iOS apps; `requirements.txt` on both platforms; React Native apps that can't reach Maven Central |
 | `Specs/` on `main` | One `.podspec` per version | CocoaPods, for which this repository is the index |
 | Maven Central | The Android library and its Gradle plugin | Android apps |
 | PyPI | `python-mobile-tools`, with the command `python-mobile` | iOS developers, and the Gradle plugin |
@@ -63,6 +63,10 @@ hand if they are few, otherwise repair the cause and release the next patch vers
      `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (the two parts of the token) and `MAVEN_SIGNING_KEY`.
    - Under General > Releases, turn on immutable releases. Then nobody can change published files, us included.
    - If `main` gets protection rules, let GitHub Actions push to it: a release adds its own commit.
+5. **React Native** (optional): [python-mobile-react-native](https://github.com/unofficialmohit/python-mobile-react-native)
+   builds itself again after every change here. It looks for changes every half hour. To start it at once, create a
+   fine-grained token for that repository with read and write access to its contents, and store it here under
+   Secrets and variables > Actions as `REACT_NATIVE_TOKEN`.
 
 ## Keep the watcher running
 

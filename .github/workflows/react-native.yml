@@ -1,0 +1,29 @@
+# Starts a build of python-mobile-react-native, which uses this library, after every change. Without the secret
+# nothing is lost: that repository also looks for changes by itself, every half hour.
+name: React Native
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    secrets:
+      REACT_NATIVE_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.repository == 'unofficialmohit/python-mobile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.REACT_NATIVE_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::notice::There is no secret REACT_NATIVE_TOKEN, so the build starts within half an hour."
+            exit 0
+          fi
+          gh api --method POST repos/unofficialmohit/python-mobile-react-native/dispatches \
+            --field event_type=python-mobile

@@ -1,6 +1,7 @@
 """Collects the files that a release publishes in build/release, from what the other commands have built.
 
 - `files`: for the page of the release on GitHub. iOS apps and our own packages for both platforms come from there.
+  It also has the Android library, for apps that can't get it from Maven Central.
 - `maven`: the Android library and its Gradle plugin, for Maven Central.
 - `pypi`: the command `python-mobile`, for PyPI.
 """
@@ -30,6 +31,7 @@ POD_CONTENTS = ("LICENSE", "native/CPythonRuntime", "ios/Sources/PythonMobile", 
 
 MAVEN_GROUP = "io/github/unofficialmohit"
 PLUGIN_ID = "io.github.unofficialmohit.python-mobile"
+ANDROID_LIBRARY = "python-mobile-{version}.aar"
 MAVEN_FILES = (
     "python-mobile/{version}/python-mobile-{version}.aar",
     "python-mobile-gradle-plugin/{version}/python-mobile-gradle-plugin-{version}.jar",
@@ -53,6 +55,11 @@ def pack_android(project: Project) -> None:
         folder = (Path(MAVEN_GROUP) / example.format(version=project.versions.library)).parent
         shutil.copytree(built / folder, project.release / "maven" / folder, dirs_exist_ok=True)
     _copy_own_packages(project, "android")
+    version = project.versions.library
+    library = ANDROID_LIBRARY.format(version=version)
+    shutil.copy(
+        built / MAVEN_GROUP / "python-mobile" / version / library, project.release / "files"
+    )
 
 
 def pack_tools(project: Project) -> None:
@@ -71,7 +78,8 @@ def zip_hashes(project: Project) -> dict[str, str]:
 def check_complete(project: Project) -> None:
     """Refuse a release that lacks a file, because nobody can add one later."""
     version = project.versions.library
-    expected = [project.release / "files" / name for name in ZIP_FILES]
+    on_github = [*ZIP_FILES, ANDROID_LIBRARY.format(version=version)]
+    expected = [project.release / "files" / name for name in on_github]
     expected += [
         project.release / "maven" / MAVEN_GROUP / name.format(version=version)
         for name in MAVEN_FILES
