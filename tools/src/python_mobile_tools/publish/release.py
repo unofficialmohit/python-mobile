@@ -5,7 +5,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 from python_mobile_tools.lockfile import uv
-from python_mobile_tools.publish import manifests
+from python_mobile_tools.publish import info, manifests
 from python_mobile_tools.publish.assets import ZIP_FILES, check_complete, zip_hashes
 from python_mobile_tools.shell import run
 from python_mobile_tools.sources import python_org
@@ -54,6 +54,7 @@ def finish(project: Project) -> Path:
     changes = {("artifacts", name): digest for name, digest in zip_hashes(project).items()}
     _edit(project.root / "versions.toml", lambda text: set_values(text, changes))
     manifests.write(project)
+    info.write(project)
     # CocoaPods uses the folder Specs as its index. A version's file is written only here, so it never changes later
     index = project.root / "Specs" / "python-mobile" / project.versions.library
     index.mkdir(parents=True, exist_ok=True)

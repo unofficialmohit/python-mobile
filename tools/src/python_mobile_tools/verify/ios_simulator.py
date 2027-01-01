@@ -55,7 +55,7 @@ def verify(project: Project, manager: str) -> list[Outcome]:
         path = os.pathsep.join([str(Path(sys.executable).parent), os.environ["PATH"]])
         run(["pod", "install"], cwd=folder, env={"COCOAPODS_DISABLE_STATS": "1", "PATH": path})
     else:
-        xcode.sync(shared, wheels=str(project.own_packages))
+        xcode.sync(xcode.App(shared), wheels=str(project.own_packages))
     device = booted_simulator()
     app = _build(project, example, folder, device)
     # a leftover app would run in place of one that failed to install

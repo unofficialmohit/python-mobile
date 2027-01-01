@@ -7,7 +7,13 @@ minor version, a new CPython series (3.16) the major version.
 
 ### Added
 
-- The release on GitHub also has the Android library, for React Native apps that can't get it from Maven Central.
+- The release on GitHub also has the Android library and its Gradle plugin, for React Native apps that can't get them
+  from Maven Central.
+- The Gradle plugin has settings for the lock file (`lockFile`), the processor types (`abis`) and folders with Python
+  modules outside of `src/main/assets/python` (`modules`). With `allowLibrary`, an Android library can use it.
+- `python-mobile sync` has the options `--output` and `--lock-file`, to keep `PythonPackages` and the exact versions in
+  other folders.
+- `release.json` on the page of each release describes it for programs: its versions, addresses and hashes.
 
 ### Fixed
 

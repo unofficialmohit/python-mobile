@@ -31,7 +31,7 @@ Whatever `CHANGELOG.md` lists under "Unreleased" becomes the text of the release
 
 | Place | What | Used by |
 | --- | --- | --- |
-| Release on GitHub | Python for iOS as two zip files (Swift Package Manager, CocoaPods), our compiled packages, and a copy of the Android library | iOS apps; `requirements.txt` on both platforms; React Native apps that can't reach Maven Central |
+| Release on GitHub | Python for iOS as two zip files (Swift Package Manager, CocoaPods), our compiled packages, a copy of the Android library and its Gradle plugin, and `release.json`, which describes the release | iOS apps; `requirements.txt` on both platforms; React Native apps that can't reach Maven Central; python-mobile-react-native, which moves to a new release with `release.json` |
 | `Specs/` on `main` | One `.podspec` per version | CocoaPods, for which this repository is the index |
 | Maven Central | The Android library and its Gradle plugin | Android apps |
 | PyPI | `python-mobile-tools`, with the command `python-mobile` | iOS developers, and the Gradle plugin |

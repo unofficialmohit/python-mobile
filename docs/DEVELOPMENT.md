@@ -128,6 +128,9 @@ differ between them, so try a change to `PythonMobilePlugin.kt` or to the librar
 complete APK for that: `preparePythonPackages` alone doesn't notice when an app can't use the library, for example
 because the library's `minCompileSdk` is too new.
 
+The plugin refuses Android libraries unless they set `allowLibrary`. python-mobile-react-native needs that: it's a
+library that brings Python to the app, so that a React Native developer doesn't have to change any Gradle file.
+
 To try packages on another app before a release, use what you built yourself:
 
 ```bash

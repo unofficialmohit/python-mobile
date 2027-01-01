@@ -1,3 +1,4 @@
+import json
 import shutil
 import tomllib
 import zipfile
@@ -8,7 +9,7 @@ import pytest
 
 from python_mobile_tools.own_builds import index_name
 from python_mobile_tools.project import Project
-from python_mobile_tools.publish import assets, manifests, release
+from python_mobile_tools.publish import assets, info, manifests, release
 from python_mobile_tools.publish.release import (
     add_to_changelog,
     next_version,
@@ -20,6 +21,26 @@ from python_mobile_tools.sources import python_org
 from python_mobile_tools.sources.download import sha256
 
 TODAY = date(2027, 2, 3)
+
+
+def variant(category: str, usage: str, *needs: str) -> dict[str, object]:
+    return {
+        "attributes": {"org.gradle.category": category, "org.gradle.usage": usage},
+        "dependencies": [
+            {"group": group, "module": module, "version": {"requires": version}}
+            for group, module, version in (need.split(":") for need in needs)
+        ],
+    }
+
+
+# the parts of Gradle's file about the library that matter here
+MODULE = {
+    "variants": [
+        variant("library", "java-api", "org.example:one:1.0"),
+        variant("library", "java-runtime", "org.example:two:2.0", "org.example:one:1.0"),
+        variant("documentation", "java-runtime"),
+    ]
+}
 CHANGELOG = """# Changelog
 
 ## [Unreleased]
@@ -117,8 +138,8 @@ def built(repository: Project, project: Project, monkeypatch: pytest.MonkeyPatch
     (project.ios_artifacts / "Python.xcframework" / "Info.plist").touch()
     for name in assets.MAVEN_FILES:
         file = root / "build" / "maven" / assets.MAVEN_GROUP / name.format(version="9.1.0")
-        file.parent.mkdir(parents=True)
-        file.touch()
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(MODULE) if file.suffix == ".module" else "")
     project.own_packages.mkdir(parents=True)
     for platform in ("ios", "android"):
         wheel = project.own_packages / f"a-{platform}.whl"
@@ -182,7 +203,21 @@ def test_finishes_a_complete_release(built: Project) -> None:
     ]
     assert tomllib.loads((files / index_name("ios")).read_text())["packages"]["a"]
     assert (files / "a-android.whl").is_file()
-    assert (files / "python-mobile-9.1.0.aar").is_file()
+    for name in ("python-mobile-9.1.0.aar", "python-mobile-gradle-plugin-9.1.0.jar"):
+        assert (files / name).is_file()
+        assert (files / name).with_suffix(".module").is_file()
+
+    described = json.loads((files / info.INFO).read_text())
+    computers = described.pop("uv")["files"]
+    assert computers["linux-x86_64"]["sha256"] == built.versions.uv["linux-x86_64"].sha256
+    assert described == {
+        "version": "9.1.0",
+        "repository": built.versions.repository,
+        "python": "3.15.99",
+        "pythonSeries": "3.15",
+        "android": {"dependencies": ["org.example:one:1.0", "org.example:two:2.0"]},
+        "ios": {assets.FOR_SPM: spm, assets.FOR_COCOAPODS: pod},
+    }
 
 
 def test_releases_a_version_only_once(built: Project) -> None:

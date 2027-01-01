@@ -1,7 +1,7 @@
 """Collects the files that a release publishes in build/release, from what the other commands have built.
 
 - `files`: for the page of the release on GitHub. iOS apps and our own packages for both platforms come from there.
-  It also has the Android library, for apps that can't get it from Maven Central.
+  It also has the Android library and its Gradle plugin, for builds that can't get them from Maven Central.
 - `maven`: the Android library and its Gradle plugin, for Maven Central.
 - `pypi`: the command `python-mobile`, for PyPI.
 """
@@ -31,10 +31,17 @@ POD_CONTENTS = ("LICENSE", "native/CPythonRuntime", "ios/Sources/PythonMobile", 
 
 MAVEN_GROUP = "io/github/unofficialmohit"
 PLUGIN_ID = "io.github.unofficialmohit.python-mobile"
-ANDROID_LIBRARY = "python-mobile-{version}.aar"
+ANDROID_LIBRARY = "python-mobile/{version}/python-mobile-{version}"
+GRADLE_PLUGIN = "python-mobile-gradle-plugin/{version}/python-mobile-gradle-plugin-{version}"
+# Gradle reads in a .module file what the other one needs
+FOR_GRADLE = (
+    f"{ANDROID_LIBRARY}.aar",
+    f"{ANDROID_LIBRARY}.module",
+    f"{GRADLE_PLUGIN}.jar",
+    f"{GRADLE_PLUGIN}.module",
+)
 MAVEN_FILES = (
-    "python-mobile/{version}/python-mobile-{version}.aar",
-    "python-mobile-gradle-plugin/{version}/python-mobile-gradle-plugin-{version}.jar",
+    *FOR_GRADLE,
     f"python-mobile/{PLUGIN_ID}.gradle.plugin/{{version}}/{PLUGIN_ID}.gradle.plugin-{{version}}.pom",
 )
 
@@ -51,15 +58,13 @@ def pack_ios(project: Project) -> None:
 def pack_android(project: Project) -> None:
     """Collect the files for Android apps."""
     built = project.root / "build" / "maven"
+    version = project.versions.library
     for example in MAVEN_FILES:
-        folder = (Path(MAVEN_GROUP) / example.format(version=project.versions.library)).parent
+        folder = (Path(MAVEN_GROUP) / example.format(version=version)).parent
         shutil.copytree(built / folder, project.release / "maven" / folder, dirs_exist_ok=True)
     _copy_own_packages(project, "android")
-    version = project.versions.library
-    library = ANDROID_LIBRARY.format(version=version)
-    shutil.copy(
-        built / MAVEN_GROUP / "python-mobile" / version / library, project.release / "files"
-    )
+    for name in FOR_GRADLE:
+        shutil.copy(built / MAVEN_GROUP / name.format(version=version), project.release / "files")
 
 
 def pack_tools(project: Project) -> None:
@@ -78,8 +83,8 @@ def zip_hashes(project: Project) -> dict[str, str]:
 def check_complete(project: Project) -> None:
     """Refuse a release that lacks a file, because nobody can add one later."""
     version = project.versions.library
-    on_github = [*ZIP_FILES, ANDROID_LIBRARY.format(version=version)]
-    expected = [project.release / "files" / name for name in on_github]
+    for_gradle = [Path(name.format(version=version)).name for name in FOR_GRADLE]
+    expected = [project.release / "files" / name for name in (*ZIP_FILES, *for_gradle)]
     expected += [
         project.release / "maven" / MAVEN_GROUP / name.format(version=version)
         for name in MAVEN_FILES

@@ -396,6 +396,37 @@ def test_starts_from_a_lock_file_alone(app: Path, own: OwnBuilds) -> None:
     assert (output / "Frameworks").is_dir()
 
 
+def test_keeps_the_folder_and_the_lock_file_elsewhere(app: Path, own: OwnBuilds) -> None:
+    """React Native's package does this, because its own folder disappears with node_modules."""
+    generated, lock_file = app / "node_modules" / "new", app / "pylock.ios.toml"
+    places = ("--output", str(generated), "--lock-file", str(lock_file))
+    output = generated / "PythonPackages"
+
+    def runs_again() -> bool:
+        mark = output / "Frameworks" / "mark"
+        mark.touch()
+        assert sync(app, own, *places) == 0
+        return not mark.exists()
+
+    assert sync(app, own, *places) == 0
+    assert {path.name for path in app.iterdir()} == {
+        "node_modules",
+        "pylock.ios.toml",
+        "requirements.txt",
+    }
+    assert not (output / "pylock.toml").exists()
+    assert not runs_again()
+
+    lock_file.write_text("# somebody else's versions\n", encoding="utf-8")
+    assert runs_again()
+    assert lock_file.read_text(encoding="utf-8").startswith("# 27\n")
+
+    shutil.rmtree(generated)
+    size = len(lock_file.read_text(encoding="utf-8"))
+    assert sync(app, own, *places) == 0
+    assert lock_file.read_text(encoding="utf-8").startswith(f"# {size}\n")
+
+
 def test_follows_included_requirements(tmp_path: Path) -> None:
     def write(name: str, text: str) -> None:
         (tmp_path / name).parent.mkdir(exist_ok=True)

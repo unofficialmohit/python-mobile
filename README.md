@@ -77,6 +77,7 @@ builds the same app. Later builds download nothing until you change `requirement
 | --- | --- |
 | Get newer versions | `./gradlew lockPythonPackages --upgrade`. Without it, versions stay as they are |
 | Use a file in another place, for example one for both platforms | `pythonMobile { requirements = file("../requirements.txt") }` |
+| Keep the exact versions in another place | `pythonMobile { lockFile = file("../pylock.android.toml") }` |
 | A package needs a newer Android than 7 | The message says which. Raise `minSdk` if your app can do without older phones |
 
 ### iOS
@@ -121,6 +122,7 @@ does nothing and needs no internet. Everybody who runs `pod install` then needs 
 | | |
 | --- | --- |
 | Get newer versions | `python-mobile sync --upgrade`. Without it, versions stay as they are |
+| Keep the folder or the exact versions in another place | `python-mobile sync --output generated --lock-file pylock.ios.toml` creates `generated/PythonPackages` |
 | Your app needs a newer iOS than 15 | `python-mobile sync --ios 17.0`. Some packages, such as numpy, need this. In a Podfile: `'sync', __dir__, '--ios', '17.0'` |
 | Keep the folder out of Git | Scrapy's takes about 185 MB on disk. You can commit only `PythonPackages/pylock.toml`, which holds the exact versions: put the lines `PythonPackages/*` and `!PythonPackages/pylock.toml` into a `.gitignore` next to it. Then everybody runs `python-mobile sync` once after cloning, or just `pod install` with the line above |
 | `pod install` says `No such file or directory - python-mobile` | The command isn't installed on this computer. Install it as described above, and run `uv tool update-shell` if your terminal can't find it either |
@@ -130,9 +132,10 @@ does nothing and needs no internet. Everybody who runs `pod install` then needs 
 Put your modules in a folder named `python`:
 
 - **iOS:** add the folder to the app target. In Xcode, choose "Create folder references" so that it stays a folder.
-- **Android:** `src/main/assets/python`. Android leaves out folders whose name starts with `_`, so avoid those. For
-  network access, declare the `android.permission.INTERNET` permission in your manifest. The library itself adds only
-  `ACCESS_NETWORK_STATE`, which some packages need to find the DNS servers. Android doesn't ask the user about either.
+- **Android:** `src/main/assets/python`, or any other folder with `pythonMobile { modules.from("../python") }`. Android
+  leaves out folders whose name starts with `_`, so avoid those. For network access, declare the
+  `android.permission.INTERNET` permission in your manifest. The library itself adds only `ACCESS_NETWORK_STATE`, which
+  some packages need to find the DNS servers. Android doesn't ask the user about either.
 
 ```python
 # python/greetings.py

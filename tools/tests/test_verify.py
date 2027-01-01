@@ -71,13 +71,13 @@ def test_replaces_the_installed_app(
     (kept / "Frameworks").mkdir(parents=True)
     for file in ("Package.swift", "pylock.toml"):
         (kept / file).touch()
-    synced: list[Path] = []
-    monkeypatch.setattr(xcode, "sync", lambda folder, **_: synced.append(folder))
+    synced: list[xcode.App] = []
+    monkeypatch.setattr(xcode, "sync", lambda app, **_: synced.append(app))
     monkeypatch.setattr(ios_simulator, "run", run)
     assert verify(project, manager)[0].ok
     assert [path.name for path in kept.iterdir()] == ["pylock.toml"]
     # the example for CocoaPods does it in its Podfile
-    assert [folder.name for folder in synced] == ([] if manager == "cocoapods" else ["ios-shared"])
+    assert synced == ([] if manager == "cocoapods" else [xcode.App(kept.parent)])
     expected = ["list", "boot", "bootstatus", "xcodebuild", "uninstall", "install", "launch"]
     assert steps == (["pod", *expected] if manager == "cocoapods" else expected)
 

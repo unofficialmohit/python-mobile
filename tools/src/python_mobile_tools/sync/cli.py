@@ -49,6 +49,18 @@ def _parser() -> ArgumentParser:
         default=Path(),
         help="the folder with requirements.txt (default: the current one)",
     )
+    sync.add_argument(
+        "--output",
+        type=Path,
+        metavar="FOLDER",
+        help="where to create PythonPackages/ (default: next to requirements.txt)",
+    )
+    sync.add_argument(
+        "--lock-file",
+        type=Path,
+        metavar="FILE",
+        help="where to keep the exact versions (default: pylock.toml in PythonPackages/)",
+    )
     sync.add_argument("--upgrade", action="store_true", help="choose the newest versions again")
     sync.add_argument(
         "--ios", type=_version, metavar="VERSION", help="the oldest iOS that your app supports"
@@ -69,8 +81,13 @@ def _parser() -> ArgumentParser:
 
 
 def _sync(options: Namespace) -> None:
-    xcode.sync(
+    app = xcode.App(
         options.folder.resolve(),
+        parent=options.output and options.output.resolve(),
+        lock_file=options.lock_file and options.lock_file.resolve(),
+    )
+    xcode.sync(
+        app,
         upgrade=options.upgrade,
         minimum_ios=options.ios,
         wheels=options.wheels,

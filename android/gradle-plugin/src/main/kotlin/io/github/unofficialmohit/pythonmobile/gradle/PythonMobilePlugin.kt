@@ -1,7 +1,8 @@
 package io.github.unofficialmohit.pythonmobile.gradle
 
 import com.android.build.api.dsl.CommonExtension
-import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.AndroidComponentsExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -17,11 +18,20 @@ public class PythonMobilePlugin : Plugin<Project> {
         val extension = project.extensions.create<PythonMobileExtension>("pythonMobile")
         val default = project.layout.projectDirectory.file("requirements.txt")
         extension.requirements.convention(project.provider { default.takeIf { it.asFile.isFile } })
+        extension.lockFile.convention(
+            project.layout.file(extension.requirements.map { it.asFile.resolveSibling("pylock.toml") })
+        )
+        extension.allowLibrary.convention(false)
 
         project.pluginManager.withPlugin("com.android.application") { addPython(project, extension) }
         project.pluginManager.withPlugin("com.android.library") {
-            // two libraries with different versions of the same package couldn't work in one app
-            throw GradleException("Apply python-mobile's plugin to the app, not to a library: ${project.path}")
+            // the build file's settings are known only now
+            project.extensions.getByType<LibraryAndroidComponentsExtension>().finalizeDsl {
+                if (!extension.allowLibrary.get()) {
+                    throw GradleException("Apply python-mobile's plugin to the app, not to a library: ${project.path}")
+                }
+            }
+            addPython(project, extension)
         }
     }
 
@@ -34,19 +44,29 @@ public class PythonMobilePlugin : Plugin<Project> {
             project.tasks.register<LockPythonPackages>("lockPythonPackages") {
                 description = "Chooses the exact versions of the Python packages and writes them to pylock.toml."
                 requirements = extension.requirements
-                lockFile = project.layout.file(extension.requirements.map { it.asFile.resolveSibling("pylock.toml") })
+                lockFile = extension.lockFile
                 upgrade.convention(false)
             }
         val prepare =
             project.tasks.register<PreparePythonPackages>("preparePythonPackages") {
                 description = "Downloads the Python packages and arranges them for the APK."
                 lockFile = lock.flatMap { it.lockFile }
+                abis = extension.abis
+            }
+        val copy =
+            project.tasks.register<CopyPythonModules>("copyPythonModules") {
+                description = "Copies the app's own Python modules into its assets."
+                group = "python-mobile"
+                modules.from(withoutExtras(extension.modules))
             }
 
-        val android = project.extensions.getByType<ApplicationAndroidComponentsExtension>()
-        android.finalizeDsl { app -> prepare.configure { abis = processors(app) } }
+        val android = project.extensions.getByType(AndroidComponentsExtension::class.java)
+        android.finalizeDsl { app -> extension.abis.convention(processors(app as CommonExtension)) }
         android.onVariants { variant ->
-            if (extension.requirements.isPresent) {
+            if (extension.modules.from.isNotEmpty()) {
+                variant.sources.assets?.addGeneratedSourceDirectory(copy, CopyPythonModules::assets)
+            }
+            if (extension.requirements.isPresent && extension.abis.get().isNotEmpty()) {
                 prepare.configure { minimumApis.add(variant.minSdk.apiLevel) }
                 variant.sources.jniLibs?.addGeneratedSourceDirectory(prepare, PreparePythonPackages::libraries)
                 variant.sources.assets?.addGeneratedSourceDirectory(prepare, PreparePythonPackages::assets)
