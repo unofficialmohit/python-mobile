@@ -25,3 +25,12 @@ updates:
       # A new Android Gradle plugin often needs a newer Gradle, so it can't pass CI on its own
       gradle:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      website:
+        patterns: ['*']

@@ -1,0 +1,119 @@
+---
+description: Call Python from TypeScript with typed modules, values, errors and threads.
+---
+
+# Calling Python
+
+## Functions
+
+```ts
+const total = await Python.call<number>('math', 'fsum', [[0.1, 0.2]]);
+```
+
+`call` imports a module, calls its function and returns a promise of the result. Arguments are a list, and the last
+parameter passes arguments by name:
+
+```ts
+await Python.call('greetings', 'greet', ['Ada'], { excited: true });
+```
+
+The type argument says what you expect. Nothing checks it while the app runs. Without it, the result is a
+`PythonValue`.
+
+`async def` functions work too: the call runs them until they end.
+
+## Typed modules
+
+Describe a module once, and TypeScript checks every call:
+
+```ts
+import { keywords, Python, type Keywords } from 'python-mobile-react-native';
+
+type Greetings = {
+  greet(
+    name: string,
+    options?: Keywords<{ excited: boolean }>
+  ): { text: string; length: number };
+};
+
+const greetings = Python.module<Greetings>('greetings');
+const { text } = await greetings.greet('Ada', keywords({ excited: true }));
+```
+
+## Statements
+
+`run` executes statements in Python's `__main__` module. Names defined there stay available for later calls.
+
+```ts
+await Python.run('import math; answer = math.factorial(5)');
+```
+
+## Start and configuration
+
+The first call starts Python by itself. Start it yourself to do that earlier, or to configure it:
+
+```ts
+await Python.start({
+  environment: { API_URL: 'https://example.com' }, // for os.environ
+  modulePaths: [folder], // more folders with modules, such as downloaded ones
+});
+```
+
+Python starts once while the app runs. Later configurations have no effect.
+
+## Values
+
+| TypeScript | Python |
+| --- | --- |
+| `null`, `undefined` | `None` |
+| `boolean` | `bool` |
+| `number` | `int` if it is whole and safe (`Number.isSafeInteger`), otherwise `float` |
+| `bigint` | `int` |
+| `string` | `str` |
+| `Uint8Array`, `ArrayBuffer` | `bytes` |
+| array | `list` |
+| plain object | `dict` |
+
+The way back is the same, with these additions:
+
+- Tuples and sets become arrays.
+- An `int` that a `number` can't hold exactly becomes a `bigint`.
+
+For anything else, such as a `datetime` or a dataclass, convert it in Python first.
+
+:::note Use `type`, not `interface`
+The types of arguments accept a `type`, but not an `interface`, because others can extend it with anything.
+:::
+
+## Errors
+
+```ts
+import { PythonError, PythonException } from 'python-mobile-react-native';
+
+try {
+  await Python.call('shop', 'buy', ['book']);
+} catch (error) {
+  if (error instanceof PythonException) {
+    console.log(error.type, error.description, error.traceback); // ValueError, ...
+  } else if (error instanceof PythonError) {
+    console.log(error.code); // such as ERR_PYTHON_START
+  }
+}
+```
+
+All codes are in the [reference](/react-native/api#pythonerror).
+
+## Threads
+
+Python runs on its own thread, so it never blocks your interface. Calls run one after another. Start a server or
+another endless task in a `threading.Thread`, otherwise later calls wait for it.
+
+## Output
+
+`print` writes to the system log: Logcat on Android, and the Console app on a Mac for iOS. It doesn't appear in Metro's
+terminal.
+
+## The first start
+
+On Android, the first start takes longer after every install or update, because Python's library is unpacked then. Call
+`Python.start()` early if that matters.

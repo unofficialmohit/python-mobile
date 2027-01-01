@@ -1,0 +1,94 @@
+---
+description: What python-mobile is, what it contains and what it needs.
+---
+
+# Introduction
+
+python-mobile puts a real Python into your iOS or Android app, as an ordinary dependency. You add it with Swift Package
+Manager, CocoaPods or Gradle, and call Python from Swift or Kotlin. There is no build phase to add.
+
+It is CPython, the same Python that runs on your computer, in version %PYTHON%. It isn't a translation of Python into
+another language, and it isn't a server: your code runs on the phone, also without internet.
+
+## What you get
+
+- **The complete standard library:** `ssl`, `sqlite3`, `ctypes`, `asyncio` and the rest.
+- **Packages from PyPI:** list them in a `requirements.txt`. Large ones with compiled code work too, such as Scrapy,
+  lxml and cryptography.
+- **HTTPS certificates and time zones:** phones give Python neither, so both are included.
+- **Calls that don't block:** Python runs on a thread of its own. Swift, Kotlin and TypeScript wait for the result
+  with `await` or a suspending function, and your interface keeps moving.
+
+## What it needs
+
+| | |
+| --- | --- |
+| iOS | 15 or later, on devices and on Apple silicon and Intel simulators |
+| Android | 7 (API 24) or later, on 64-bit devices and emulators (`arm64-v8a`, `x86_64`) |
+| React Native | 0.80 or later with the New Architecture, through [its own library](/react-native/) |
+
+## A first look
+
+Put a Python file into your app:
+
+```python title="python/greetings.py"
+def greet(name, excited=False):
+    return {"text": f"Hello {name}" + ("!" if excited else ""), "length": len(name)}
+```
+
+Then call its function:
+
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+import PythonMobile
+
+try await Python.shared.start()
+let result = try await Python.shared.call("greetings", "greet", "Ada", keywords: ["excited": true])
+print(result["text"]?.stringValue ?? "")  // Hello Ada!
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+import io.github.unofficialmohit.pythonmobile.Python
+
+Python.start(context)
+val result = Python.call("greetings", "greet", "Ada", keywords = mapOf("excited" to true))
+println(result["text"]?.stringValue) // Hello Ada!
+```
+
+</Tab>
+<Tab label="TypeScript">
+
+```ts
+import { Python } from 'python-mobile-react-native';
+
+const { text } = await Python.call<{ text: string; length: number }>(
+  'greetings',
+  'greet',
+  ['Ada'],
+  { excited: true }
+);
+console.log(text); // Hello Ada!
+```
+
+</Tab>
+</Tabs>
+
+## How far it is
+
+:::info Status: first versions
+Every release passes its tests in the iOS simulator and the Android emulator, with Scrapy among them. Tests on real
+phones are still open, so try your app on one before you publish it.
+:::
+
+## Next steps
+
+- [Install it on iOS](/guide/ios), with Swift Package Manager or CocoaPods
+- [Install it on Android](/guide/android), with Gradle
+- [Use it in React Native](/react-native/quick-start), without changes to native files

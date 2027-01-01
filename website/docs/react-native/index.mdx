@@ -1,0 +1,55 @@
+---
+description: python-mobile for React Native. Call real Python from TypeScript on iOS and Android.
+---
+
+# python-mobile for React Native
+
+Real CPython 3.15 inside a React Native app, on Android and iOS, with packages from PyPI. Install it, put Python files
+into a folder, and call them from TypeScript. There is nothing to change in `android/` or `ios/`.
+
+```python title="python/greetings.py"
+def greet(name, excited=False):
+    return {"text": f"Hello {name}" + ("!" if excited else ""), "length": len(name)}
+```
+
+```ts
+import { Python } from 'python-mobile-react-native';
+
+const { text } = await Python.call<{ text: string; length: number }>(
+  'greetings',
+  'greet',
+  ['Ada'],
+  { excited: true }
+);
+console.log(text); // Hello Ada!
+```
+
+## What it needs
+
+| | |
+| --- | --- |
+| React Native | 0.80 or later with the New Architecture |
+| Android | 7 (API 24) or later, on 64-bit devices (`arm64-v8a`, `x86_64`) |
+| iOS | the oldest version that your React Native supports, on devices and simulators, with CocoaPods, or with the Swift Package Manager from React Native 0.88 |
+
+Python has no 32-bit version for Android. An app can still support such phones: there `Python.start` fails, and
+everything else works.
+
+:::note Expo
+Expo Go can't load native libraries. Use a development build.
+:::
+
+## New versions of React Native
+
+GitHub looks for a new React Native several times a day. It tests this library with it on both platforms, and publishes
+a new version on npm if all tests pass. The [changelog](https://github.com/unofficialmohit/python-mobile-react-native/blob/main/CHANGELOG.md)
+names the version of React Native that each release was tested with.
+
+## Next steps
+
+- [Quick start](/react-native/quick-start): from an empty folder to the first result
+- [Calling Python](/react-native/calling-python): values, types, errors and threads
+- [Packages from PyPI](/react-native/packages): add `requests`, `pydantic`, `lxml` and others
+
+The library uses [python-mobile](/guide/introduction) for the work behind it. You need its own guide only for apps in
+Swift or Kotlin.

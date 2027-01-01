@@ -1,0 +1,83 @@
+---
+description: Install python-mobile-react-native, write a Python function and call it.
+---
+
+# Quick start
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+## 1. Install it
+
+<PackageManagerTabs command="install python-mobile-react-native" />
+
+For iOS, also install the native part:
+
+<Tabs groupId="rn-ios">
+<Tab label="CocoaPods">
+
+```bash
+npx pod-install
+```
+
+</Tab>
+<Tab label="Swift Package Manager">
+
+```bash
+npx react-native spm update
+```
+
+</Tab>
+</Tabs>
+
+## 2. Write some Python
+
+Create a folder `python` next to `package.json`:
+
+```python title="python/greetings.py"
+def greet(name, excited=False):
+    return {"text": f"Hello {name}" + ("!" if excited else ""), "length": len(name)}
+```
+
+## 3. Call it
+
+```tsx title="App.tsx"
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import { Python } from 'python-mobile-react-native';
+
+type Greeting = { text: string; length: number };
+
+export default function App() {
+  const [text, setText] = useState('Starting Python…');
+
+  useEffect(() => {
+    Python.call<Greeting>('greetings', 'greet', ['Ada'], { excited: true })
+      .then((greeting) => setText(greeting.text))
+      .catch((error) => setText(String(error)));
+  }, []);
+
+  return <Text>{text}</Text>;
+}
+```
+
+The first call starts Python by itself.
+
+## 4. Build the app
+
+Build it as usual:
+
+```bash
+npx react-native run-android
+npx react-native run-ios
+```
+
+The first build downloads Python and everything else it needs, once per computer.
+
+:::tip After a change
+Build the app again after you change Python code. Reloading the JavaScript doesn't bring new Python code.
+:::
+
+## Next steps
+
+- [Add packages from PyPI](/react-native/packages)
+- [Let TypeScript check your calls](/react-native/calling-python#typed-modules)

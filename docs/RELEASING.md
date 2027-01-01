@@ -68,6 +68,10 @@ hand if they are few, otherwise repair the cause and release the next patch vers
    fine-grained token for that repository with read and write access to its contents, and store it here under
    Secrets and variables > Actions as `REACT_NATIVE_TOKEN`.
 
+6. **The website:** it needs the organization `python-mobile` with the public repository `python-mobile.github.io`.
+   Create a key with `ssh-keygen -t ed25519 -N '' -f key`. Add `key.pub` to that repository as a deploy key with write
+   access, and the text of `key` to this one as the secret `WEBSITE_DEPLOY_KEY`. Without it, `website.yml` only builds.
+
 ## Keep the watcher running
 
 GitHub turns off schedules in a public repository that had no activity for 60 days, and every commit starts that time

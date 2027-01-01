@@ -181,6 +181,13 @@ jobs:
     secrets:
       REACT_NATIVE_TOKEN: ${{ secrets.REACT_NATIVE_TOKEN }}
 
+  # for the same reason
+  website:
+    needs: publish
+    uses: ./.github/workflows/website.yml
+    secrets:
+      WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+
   # Nobody watches an automatic update, so its failure becomes an issue. While that is open, update.yml doesn't try again
   report:
     if: always() && inputs.publish && inputs.python != ''

@@ -1,0 +1,88 @@
+---
+description: Run Scrapy spiders inside an iOS or Android app, more than once per start.
+---
+
+# Crawling with Scrapy
+
+Scrapy and everything it needs, such as Twisted, lxml and cryptography, run on both platforms. Add it to your
+`requirements.txt`:
+
+```text title="requirements.txt"
+scrapy
+```
+
+An app starts Python once, so run spiders in a way that works more than once. That is `AsyncCrawlerRunner` with
+`TWISTED_REACTOR_ENABLED` off.
+
+:::warning Don't use `CrawlerProcess`
+It works only for one crawl per app start.
+:::
+
+## A spider
+
+```python title="python/shop.py"
+import asyncio
+
+import scrapy
+from scrapy.crawler import AsyncCrawlerRunner
+
+
+SETTINGS = {
+    "TWISTED_REACTOR_ENABLED": False,
+    "REMOTE_CONTROL_ENABLED": False,  # a local server for developer tools, which an app doesn't need
+}
+
+
+class BookSpider(scrapy.Spider):
+    name = "books"
+    start_urls = ["https://books.toscrape.com/"]
+
+    def __init__(self, found, **kwargs):
+        super().__init__(**kwargs)
+        self.found = found
+
+    def parse(self, response):
+        self.found += response.css("h3 a::attr(title)").getall()
+
+
+def titles():
+    async def crawl():
+        found = []
+        await AsyncCrawlerRunner(SETTINGS).crawl(BookSpider, found=found)
+        return found
+
+    return asyncio.run(crawl())
+```
+
+## Run it
+
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+let titles = try await Python.shared.call("shop", "titles").arrayValue
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+val titles = Python.call("shop", "titles").arrayValue
+```
+
+</Tab>
+<Tab label="TypeScript">
+
+```ts
+const titles = await Python.call<string[]>('shop', 'titles');
+```
+
+</Tab>
+</Tabs>
+
+On Android, the app needs the [internet permission](/guide/android#internet-access).
+
+Other calls wait until the crawl ends. If your app needs Python in the meantime, run the crawl in a
+`threading.Thread` and ask for its result later.

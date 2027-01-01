@@ -4,6 +4,9 @@ Python inside your iOS or Android app, as an ordinary dependency. Add it with Sw
 Gradle, and call Python from Swift or Kotlin. There is no build phase to add. To use packages from
 PyPI, list them in a `requirements.txt`.
 
+**Documentation: [python-mobile.github.io](https://python-mobile.github.io)**, also for
+[React Native](https://python-mobile.github.io/react-native/).
+
 > **Status:** first versions. Every release passes its tests in the iOS simulator and the Android emulator, with Scrapy
 > among them. Tests on real phones are still open, so try your app on one before you publish it. See the
 > [plan](docs/PLAN.md).

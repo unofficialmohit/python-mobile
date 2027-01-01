@@ -1,0 +1,150 @@
+---
+description: Values, errors, threads and output when Swift and Kotlin call Python.
+---
+
+# Calling Python
+
+import { Tab, Tabs } from '@rspress/core/theme';
+
+`call` imports a module, calls one of its functions and returns the result. Arguments follow the function's name, and
+`keywords` passes arguments by name.
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+let result = try await Python.shared.call("greetings", "greet", "Ada", keywords: ["excited": true])
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+val result = Python.call("greetings", "greet", "Ada", keywords = mapOf("excited" to true))
+```
+
+</Tab>
+</Tabs>
+
+Any module works, not only your own: `call("platform", "python_version")` asks the standard library.
+
+## Values
+
+These values convert both ways:
+
+| Python | Swift | Kotlin |
+| --- | --- | --- |
+| `None` | `nil` | `null` |
+| `bool` | `Bool` | `Boolean` |
+| `int` | `Int` | `Long`, and the smaller ones as arguments |
+| `float` | `Double` | `Double`, and `Float` as an argument |
+| `str` | `String` | `String` |
+| `bytes` | `Data` | `ByteArray` |
+| `list` | `Array` | `List` or an array |
+| `dict` with text keys | `Dictionary` | `Map` |
+
+Tuples and sets arrive as lists. A file (`URL` in Swift, `File` in Kotlin) goes to Python as its path.
+
+The result is a `PythonValue`. Ask it for the type you expect, and you get `nil` or `null` if it is something else:
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+result["text"]?.stringValue           // String?
+result["length"]?.intValue            // Int?
+result["items"]?[0]?.doubleValue      // Double?, also if Python returned an int
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+result["text"]?.stringValue           // String?
+result["length"]?.intValue            // Long?
+result["items"]?.get(0)?.doubleValue  // Double?, also if Python returned an int
+```
+
+</Tab>
+</Tabs>
+
+Convert anything else in Python first: a dataclass with `dataclasses.asdict`, a date with `isoformat()`.
+
+## Errors
+
+A Python exception becomes an error in your language, with its type, its message and the traceback that Python would
+print.
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+do {
+  try await Python.shared.call("shop", "buy", "book")
+} catch PythonError.exception(let type, let message, let traceback) {
+  print(type, message)  // ValueError, sold out
+  print(traceback)
+}
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+try {
+    Python.call("shop", "buy", "book")
+} catch (error: PythonException.Raised) {
+    println("${error.type}: ${error.description}") // ValueError: sold out
+    println(error.traceback)
+}
+```
+
+</Tab>
+</Tabs>
+
+The other errors say that Python hasn't been started, that it couldn't start, or that a result has no counterpart in
+your language. See the [Swift](/reference/swift#pythonerror) and [Kotlin](/reference/kotlin#pythonexception) reference.
+
+## Threads
+
+Calls run one after another on one background thread, which Python sees as its main thread. They never block your
+interface.
+
+:::warning Endless tasks
+A call that never returns blocks the ones after it. Start a server or another endless task in a thread from Python:
+
+```python
+import threading
+
+
+def start_server():
+    threading.Thread(target=serve_forever, daemon=True).start()
+```
+:::
+
+## Async functions
+
+`call` returns what the function returns, and an `async def` function returns a coroutine, which has no Swift or Kotlin
+type. Run it in Python:
+
+```python
+import asyncio
+
+
+async def load(url): ...
+
+
+def load_now(url):
+    return asyncio.run(load(url))
+```
+
+In React Native, `Python.call` runs coroutines by itself.
+
+## Output
+
+`print` goes to the system log: Logcat on Android, and Xcode's console or the Console app for iOS. On iOS, this sends
+it to the app's standard output:
+
+```swift
+try await Python.shared.start(PythonConfiguration(output: .standardOutput))
+```

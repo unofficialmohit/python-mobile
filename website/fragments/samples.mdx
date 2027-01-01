@@ -1,0 +1,42 @@
+import { Tab, Tabs } from '@rspress/core/theme-original';
+
+```python title="python/greetings.py"
+def greet(name, excited=False):
+    return {"text": f"Hello {name}" + ("!" if excited else "")}
+```
+
+<Tabs groupId="language">
+<Tab label="Swift">
+
+```swift
+import PythonMobile
+
+try await Python.shared.start()
+let result = try await Python.shared.call("greetings", "greet", "Ada")
+print(result["text"]?.stringValue ?? "")  // Hello Ada
+```
+
+</Tab>
+<Tab label="Kotlin">
+
+```kotlin
+import io.github.unofficialmohit.pythonmobile.Python
+
+Python.start(context)
+val result = Python.call("greetings", "greet", "Ada")
+println(result["text"]?.stringValue) // Hello Ada
+```
+
+</Tab>
+<Tab label="TypeScript">
+
+```ts
+import { Python } from 'python-mobile-react-native';
+
+type Greeting = { text: string };
+const { text } = await Python.call<Greeting>('greetings', 'greet', ['Ada']);
+console.log(text); // Hello Ada
+```
+
+</Tab>
+</Tabs>

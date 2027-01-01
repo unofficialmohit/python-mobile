@@ -82,12 +82,30 @@ To test a binary that isn't released yet once a release exists, start Xcode with
 | `tools/` | Build tools. Each layer uses only the ones before it: sources, build, package, publish, verify |
 | `device-tests/` | Checks that run inside an app, the same ones for every platform |
 | `examples/` | Apps that run the device tests |
+| `website/` | The website [python-mobile.github.io](https://python-mobile.github.io) |
 
 `Package.swift`, `python-mobile.podspec`, both `gradle.properties` files and the plugin's `versions.properties` are
 generated. Edit their templates in `tools/src/python_mobile_tools/publish/templates/` instead. The folder `Specs/`,
 which exists from the first release on, holds published files: never change them.
 
 [RELEASING.md](RELEASING.md) explains how a version is published.
+
+## The website
+
+The pages are Markdown files in `website/docs`. With [Node.js](https://nodejs.org) 22 or later:
+
+```bash
+cd website
+npm ci
+npm run dev                               # shows every change at once
+npm run build && npm run check-links      # what CI runs
+```
+
+`%VERSION%`, `%SERIES%` and `%PYTHON%` in a page become the versions in `versions.toml`, and the page Changelog is
+`CHANGELOG.md`. When a change reaches `main`, and after every release, `website.yml` builds the website and publishes it.
+
+The README stays short. What it says about a feature also belongs on the website, in more detail. The pages for React
+Native are here too, so a change in python-mobile-react-native that its users notice needs one here.
 
 ## How the iOS binary is built
 

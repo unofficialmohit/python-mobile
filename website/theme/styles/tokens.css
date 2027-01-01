@@ -1,0 +1,96 @@
+/*
+ * Python's colors, from its official sources:
+ *   the logo file on python.org/community/logos: #306998 and #5a9fd4, #ffd43b and #ffe873
+ *   the stylesheet of python.org: #1e415e, #e6e8ea, #caccce, #82b043 and #b55863
+ * Yellow is unreadable as text on white. So blue leads in the light mode, and yellow in the dark one.
+ */
+html:root {
+  --dw-accent: #306998;
+  --dw-accent-text: #306998;
+  --dw-accent-soft: rgb(90 159 212 / 20%);
+  --dw-second: #ffd43b;
+  --dw-glow-1: rgb(90 159 212 / 55%);
+  --dw-glow-2: rgb(255 212 59 / 45%);
+
+  --dw-bg: #ffffff;
+  --dw-surface: #f5f7f9;
+  --dw-surface-strong: #e6e8ea;
+  --dw-border: #caccce;
+  --dw-border-soft: #e6e8ea;
+  --dw-text: #1a222b;
+  --dw-text-soft: #59636e;
+  --dw-text-faint: #66717b;
+  --dw-ink: #1a222b;
+
+  --dw-shape: #5a9fd4;
+  --dw-banner-from: #1e415e;
+  --dw-banner-to: #1a222b;
+  --dw-banner-text: #c5ccd3;
+
+  --dw-success: #82b043;
+  --dw-warning: #ffd43b;
+  --dw-danger: #b55863;
+  --dw-note: #8c959e;
+
+  --dw-font-head: 'Host Grotesk Variable', Arial, sans-serif;
+  --dw-font-text: 'Inter Variable', Arial, sans-serif;
+  --dw-font-code: 'Fira Code', monospace;
+
+  --dw-radius: 2px;
+  --dw-page: 72rem;
+  --dw-ease: cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+html:root.dark {
+  --dw-accent-text: #ffd43b;
+  --dw-accent-soft: rgb(90 159 212 / 22%);
+  --dw-glow-1: rgb(48 105 152 / 75%);
+  --dw-glow-2: rgb(255 212 59 / 18%);
+  --dw-bg: #1a222b;
+  --dw-surface: #232d38;
+  --dw-surface-strong: #344150;
+  --dw-border: #55626f;
+  --dw-border-soft: #344150;
+  --dw-text: #ffffff;
+  --dw-text-soft: #c5ccd3;
+  --dw-text-faint: #9ca7b2;
+}
+
+/* The same values for Rspress. Its own rules for the dark mode have the same weight, so both are named. */
+html:root,
+html:root.dark {
+  --rp-c-bg: var(--dw-bg);
+  --rp-c-bg-soft: var(--dw-surface);
+  --rp-c-bg-mute: var(--dw-surface-strong);
+  --rp-c-divider: var(--dw-border);
+  --rp-c-divider-light: var(--dw-border-soft);
+  --rp-c-text-0: var(--dw-text);
+  --rp-c-text-1: var(--dw-text);
+  --rp-c-text-2: var(--dw-text-soft);
+  --rp-c-text-3: var(--dw-text-faint);
+  --rp-c-text-4: var(--dw-text-faint);
+  --rp-c-brand: var(--dw-accent-text);
+  --rp-c-brand-light: var(--dw-accent-text);
+  --rp-c-brand-lighter: var(--dw-accent-text);
+  --rp-c-brand-dark: var(--dw-accent-text);
+  --rp-c-brand-darker: var(--dw-accent-text);
+  --rp-c-brand-tint: var(--dw-accent-soft);
+  --rp-c-link: var(--dw-text);
+  --rp-c-text-code: var(--dw-text);
+  --rp-c-text-code-bg: var(--dw-border-soft);
+  --rp-code-block-bg: var(--dw-surface);
+  --rp-code-title-bg: var(--dw-surface-strong);
+  --rp-code-block-border: none;
+  --rp-code-block-shadow: none;
+
+  --rp-font-family-base: var(--dw-font-text);
+  --rp-font-family-mono: var(--dw-font-code);
+
+  --rp-nav-height: 48px;
+  --rp-sidebar-width: 296px;
+  --rp-radius: 4px;
+  --rp-radius-small: 2px;
+  --rp-radius-large: 4px;
+
+  --rp-home-background-bg: none;
+}
