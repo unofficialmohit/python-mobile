@@ -5,6 +5,8 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ### Added
 
 - Three settings make an app smaller. Without them, everything stays in as before. With Scrapy, an app takes about 40 %

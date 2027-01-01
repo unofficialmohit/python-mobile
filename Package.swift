@@ -2,8 +2,8 @@
 // Generated from versions.toml by `uv run python-mobile-tools render`. Do not edit.
 import PackageDescription
 
-let releases = "https://github.com/unofficialmohit/python-mobile/releases/download/0.1.1"
-let checksums: [String: String] = ["Python": "4e7b1f9747ead7765c98eba7806d6ecc6c49747283ea7b0732df26f3622993a5"]
+let releases = "https://github.com/unofficialmohit/python-mobile/releases/download/0.2.0"
+let checksums: [String: String] = ["Python": "95a9e7b4705db12cdce4ac71f5321e5987c72923e8839fc1bf1dec510c97e744"]
 
 /// The published binary, or the one in build/ while there is no release yet. Setting PYTHON_MOBILE_LOCAL selects the
 /// local one too, which is how this repository tests a change before releasing it.

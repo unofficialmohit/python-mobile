@@ -28,7 +28,7 @@ PyPI, list them in a `requirements.txt`.
 source 'https://github.com/unofficialmohit/python-mobile.git'
 source 'https://cdn.cocoapods.org/'
 
-pod 'python-mobile', '~> 0.1'
+pod 'python-mobile', '~> 0.2'
 ```
 
 The pod sets `ENABLE_USER_SCRIPT_SANDBOXING` to `NO` for your app target, because CocoaPods can't copy any framework
@@ -40,7 +40,7 @@ Manager doesn't need this.
 ```kotlin
 plugins {
     id("com.android.application")
-    id("io.github.unofficialmohit.python-mobile") version "0.1.1"
+    id("io.github.unofficialmohit.python-mobile") version "0.2.0"
 }
 ```
 
