@@ -115,5 +115,6 @@ terminal.
 
 ## The first start
 
-On Android, the first start takes longer after every install or update, because Python's library is unpacked then. Call
-`Python.start()` early if that matters.
+On Android, the first start takes longer after every install or update, because Python's library and the packages are
+unpacked then. With Scrapy and its 47 packages that took 0.25 seconds on a Galaxy S24, and 0.15 in a
+[smaller app](/guide/app-size). Call `Python.start()` early if that matters.

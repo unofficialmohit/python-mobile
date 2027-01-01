@@ -364,6 +364,11 @@ def test_does_nothing_until_something_changes(
     assert runs_again()
     assert runs_again("--upgrade")
     assert not runs_again()
+    assert runs_again("--exclude", "**/tests")
+    assert not runs_again("--exclude", "**/tests")
+    assert runs_again("--exclude", "**/tests", "--no-sources")
+    assert runs_again("--exclude", "**/tests", "--exclude", "twisted/conch", "--no-sources")
+    assert runs_again()
 
 
 def test_needs_no_internet_when_nothing_changed(

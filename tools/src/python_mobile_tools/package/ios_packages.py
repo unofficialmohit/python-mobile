@@ -16,7 +16,8 @@ from python_mobile_tools.package.framework import (
     sign,
     write_info_plist,
 )
-from python_mobile_tools.package.library import compile_bytecode, own_python
+from python_mobile_tools.package.library import compile_bytecode, own_python, remove_sources
+from python_mobile_tools.package.site_packages import EVERYTHING, Selection
 from python_mobile_tools.recipes import TARGETS
 from python_mobile_tools.shell import run
 
@@ -56,6 +57,7 @@ class PackageSet:
     version: str
     python_series: str
     minimum_ios: str
+    selection: Selection = EVERYTHING
 
 
 def module_framework(module: str) -> str:
@@ -68,16 +70,21 @@ def package(
 ) -> list[Path]:
     """Create the XCFrameworks in `output` and return their paths. `staging` is a folder for the steps before."""
     contents: dict[str, list[str]] = {}
+    everything: list[SitePackages] = []
     for part in SLICES:
         unpacked = {
-            target: site_packages.unpack(wheels[target], staging / target.name)
+            target: site_packages.unpack(
+                wheels[target], staging / target.name, packages.selection.exclude
+            )
             for target in part.targets
             if target in wheels
         }
+        everything += unpacked.values()
         contents[part.name] = _write_slice(packages, part, unpacked, staging / part.name)
     names, *others = contents.values()
     if any(other != names for other in others):
         raise RuntimeError(f"iPhone and simulator would get different modules: {contents}")
+    site_packages.warn_about_unused(everything)
 
     def join(name: str) -> Path:
         xcframework = output / f"{name}.xcframework"
@@ -119,6 +126,8 @@ def _write_slice(
     for file in first.modules.values():
         file.unlink()
     compile_bytecode(own_python(packages.python_series), first.folder, "site-packages")
+    if not packages.selection.sources:
+        remove_sources(first.folder)
     first.folder.rename(payload / "site-packages")
     _compile_stub(packages, payload, part, list(unpacked))
     _finish(packages, payload, part)

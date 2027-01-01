@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from python_mobile_tools.package import android_packages, slim_python
+from python_mobile_tools.package.site_packages import Selection
 from python_mobile_tools.sync import android, xcode
 
 if TYPE_CHECKING:
@@ -66,6 +68,24 @@ def _parser() -> ArgumentParser:
         "--ios", type=_version, metavar="VERSION", help="the oldest iOS that your app supports"
     )
 
+    _add_selection(sync)
+
+    slim = add("slim-python", _slim_python, "leave parts out of Python itself")
+    slim.add_argument(
+        "library", type=Path, help="Python.xcframework, or python-mobile's .aar for Android"
+    )
+    slim.add_argument(
+        "--output", type=Path, metavar="PATH", help="where to put the result (default: in place)"
+    )
+    slim.add_argument(
+        "--no-sources", action="store_true", help="only bytecode, without the .py files"
+    )
+    slim.add_argument(
+        "--no-developer-tools",
+        action="store_true",
+        help=f"without {', '.join((*slim_python.DEVELOPER_TOOLS, *slim_python.DEVELOPER_MODULES))}",
+    )
+
     lock = add("android-lock", _android_lock, "for the Gradle plugin: choose exact versions")
     lock.add_argument("requirements", type=Path)
     lock.add_argument("lock_file", type=Path)
@@ -77,7 +97,27 @@ def _parser() -> ArgumentParser:
     package.add_argument("--assets", type=Path, required=True)
     package.add_argument("--min-sdk", type=int, required=True)
     package.add_argument("--abi", action="append", required=True)
+    _add_selection(package)
     return parser
+
+
+def _add_selection(command: ArgumentParser) -> None:
+    command.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="leave out files or folders of the packages, such as '**/tests'; can be repeated",
+    )
+    command.add_argument(
+        "--no-sources",
+        action="store_true",
+        help="only bytecode, without the .py files that some packages read",
+    )
+
+
+def _selection(options: Namespace) -> Selection:
+    return Selection(tuple(options.exclude), sources=not options.no_sources)
 
 
 def _sync(options: Namespace) -> None:
@@ -85,6 +125,7 @@ def _sync(options: Namespace) -> None:
         options.folder.resolve(),
         parent=options.output and options.output.resolve(),
         lock_file=options.lock_file and options.lock_file.resolve(),
+        selection=_selection(options),
     )
     xcode.sync(
         app,
@@ -103,11 +144,17 @@ def _android_lock(options: Namespace) -> None:
 def _android_package(options: Namespace) -> None:
     android.package(
         options.lock_file,
-        android.App(options.min_sdk, tuple(options.abi)),
-        libraries=options.libraries,
-        assets=options.assets,
+        android.App(options.min_sdk, tuple(options.abi), _selection(options)),
+        android_packages.Output(options.libraries, options.assets),
         wheels=options.wheels,
     )
+
+
+def _slim_python(options: Namespace) -> None:
+    parts = slim_python.Parts(
+        sources=not options.no_sources, developer_tools=not options.no_developer_tools
+    )
+    slim_python.slim(options.library, options.output or options.library, parts)
 
 
 def _version(text: str) -> str:

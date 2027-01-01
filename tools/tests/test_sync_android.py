@@ -1,6 +1,7 @@
 import hashlib
 import sys
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -45,7 +46,7 @@ def published(tmp_path: Path) -> str:
     return str(folder)
 
 
-def package(folder: Path, published: str, *abis: str) -> int:
+def package(folder: Path, published: str, *abis: str, options: Iterable[str] = ()) -> int:
     lock_file = folder / "pylock.toml"
     lock_file.write_text(LOCK_FILE, encoding="utf-8")
     return cli.main(
@@ -53,6 +54,7 @@ def package(folder: Path, published: str, *abis: str) -> int:
             *("android-package", str(lock_file), "--wheels", published, "--min-sdk", "24"),
             *("--libraries", str(folder / "libraries"), "--assets", str(folder / "assets")),
             *(word for abi in abis for word in ("--abi", abi)),
+            *options,
         ]
     )
 
@@ -77,10 +79,23 @@ def test_locks_with_our_versions(
 
 def test_prepares_the_packages_that_android_needs(tmp_path: Path, published: str) -> None:
     assert package(tmp_path, published, "arm64-v8a", "armeabi-v7a") == 0
-    with zipfile.ZipFile(tmp_path / "assets/python-mobile-packages/site-packages.zip") as archive:
-        assert "ours.py" in archive.namelist()
+    parts = (tmp_path / "assets/python-mobile-packages").glob("site-packages-*.zip")
+    assert "ours.py" in {name for part in parts for name in zipfile.ZipFile(part).namelist()}
     # nothing for the 32-bit phones that the app also supports: Python doesn't run there
     assert [path.name for path in (tmp_path / "libraries").iterdir()] == ["arm64-v8a"]
+
+
+def test_leaves_out_what_the_app_does_not_want(
+    tmp_path: Path, published: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    options = ["--exclude=our*", "--exclude=-typo", "--no-sources"]
+    assert package(tmp_path, published, "x86_64", options=options) == 0
+    parts = (tmp_path / "assets/python-mobile-packages").glob("site-packages-*.zip")
+    assert [name for part in parts for name in zipfile.ZipFile(part).namelist()] == [
+        "native-modules.txt"
+    ]
+    assert package(tmp_path, published, "x86_64", options=["--exclude=../app"]) == 1
+    assert "'../app' can't be excluded" in capsys.readouterr().err
 
 
 def test_refuses_an_app_without_a_processor_for_python(

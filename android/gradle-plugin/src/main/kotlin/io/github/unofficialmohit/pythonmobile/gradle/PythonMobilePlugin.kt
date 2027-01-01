@@ -6,6 +6,7 @@ import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Dependency
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.getByType
@@ -21,6 +22,8 @@ public class PythonMobilePlugin : Plugin<Project> {
         extension.lockFile.convention(
             project.layout.file(extension.requirements.map { it.asFile.resolveSibling("pylock.toml") })
         )
+        extension.sources.convention(true)
+        extension.developerTools.convention(true)
         extension.allowLibrary.convention(false)
 
         project.pluginManager.withPlugin("com.android.application") { addPython(project, extension) }
@@ -37,7 +40,7 @@ public class PythonMobilePlugin : Plugin<Project> {
 
     private fun addPython(project: Project, extension: PythonMobileExtension) {
         val versions = Versions.load()
-        project.dependencies.add("implementation", "io.github.unofficialmohit:python-mobile:${versions.library}")
+        addLibrary(project, extension, versions)
         configureTools(project, versions)
 
         val lock =
@@ -52,6 +55,8 @@ public class PythonMobilePlugin : Plugin<Project> {
                 description = "Downloads the Python packages and arranges them for the APK."
                 lockFile = lock.flatMap { it.lockFile }
                 abis = extension.abis
+                exclude = extension.exclude
+                sources = extension.sources
             }
         val copy =
             project.tasks.register<CopyPythonModules>("copyPythonModules") {
@@ -72,6 +77,35 @@ public class PythonMobilePlugin : Plugin<Project> {
                 variant.sources.assets?.addGeneratedSourceDirectory(prepare, PreparePythonPackages::assets)
             }
         }
+    }
+
+    /**
+     * Adds the library with Python, or a smaller copy of it.
+     *
+     * The code of the app is compiled with the published library in both cases, because an editor can't see a copy that
+     * isn't built yet.
+     */
+    private fun addLibrary(project: Project, extension: PythonMobileExtension, versions: Versions) {
+        val published = project.dependencies.create("io.github.unofficialmohit:python-mobile:${versions.library}")
+        val file = project.dependencies.create("io.github.unofficialmohit:python-mobile:${versions.library}@aar")
+        val slim =
+            project.tasks.register<SlimPythonLibrary>("slimPythonLibrary") {
+                description = "Leaves the parts out of Python that the app doesn't want."
+                library.from(project.configurations.detachedConfiguration(file))
+                sources = extension.sources
+                developerTools = extension.developerTools
+                output = project.layout.buildDirectory.file("python-mobile/python-mobile.aar")
+            }
+        // a file can't say what it needs itself
+        val copy = listOf(project.files(slim), versions.coroutines).map(project.dependencies::create)
+        val isWhole = extension.sources.zip(extension.developerTools) { sources, tools -> sources && tools }
+
+        fun add(configuration: String, choose: (Boolean) -> List<Dependency>) {
+            project.configurations.named(configuration) { dependencies.addAllLater(isWhole.map(choose)) }
+        }
+        add("implementation") { whole -> if (whole) listOf(published) else emptyList() }
+        add("compileOnly") { whole -> if (whole) emptyList() else listOf(published) }
+        add("runtimeOnly") { whole -> if (whole) emptyList() else copy }
     }
 
     /**

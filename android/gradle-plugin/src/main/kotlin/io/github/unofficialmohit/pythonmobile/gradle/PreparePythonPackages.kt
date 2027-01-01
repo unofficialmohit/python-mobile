@@ -2,6 +2,8 @@ package io.github.unofficialmohit.pythonmobile.gradle
 
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
@@ -25,6 +27,12 @@ public abstract class PreparePythonPackages : PythonMobileTask() {
     @get:Input
     public abstract val abis: SetProperty<String>
 
+    @get:Input
+    public abstract val exclude: ListProperty<String>
+
+    @get:Input
+    public abstract val sources: Property<Boolean>
+
     @get:OutputDirectory
     public abstract val libraries: DirectoryProperty
 
@@ -41,6 +49,9 @@ public abstract class PreparePythonPackages : PythonMobileTask() {
             *arrayOf("--libraries", folders[0].path, "--assets", folders[1].path),
             *arrayOf("--min-sdk", minimumApis.get().min().toString()),
             *abis.get().sorted().flatMap { listOf("--abi", it) }.toTypedArray(),
+            // in one word, because a pattern can start with a hyphen
+            *exclude.get().map { "--exclude=$it" }.toTypedArray(),
+            *noSources(sources.get()),
         )
     }
 }

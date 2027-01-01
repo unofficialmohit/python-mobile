@@ -33,6 +33,16 @@ python-mobile has compiled. It has each compiled package in one version, which t
 `requirements.txt` names a folder, a Git repository or an address. Only packages from an index such as PyPI work. Put
 your own code into the folder [`python`](/guide/python-code) instead.
 
+### `… in exclude matches nothing in the Python packages`
+
+This is only a warning. The pattern is misspelt, or a newer version of the package has no such file anymore. Patterns
+start at the folder with all packages: `lxml/includes`, not `includes`.
+
+### `ModuleNotFoundError` for a part of a package or of Python
+
+Your settings [leave it out](/guide/app-size). Remove the pattern from `exclude`, or keep the developer tools for modules
+such as `unittest`.
+
 ## iOS
 
 ### `No such file or directory - python-mobile`

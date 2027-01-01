@@ -90,7 +90,8 @@ packages/*/recipe.toml ─┘                                 │
 - C modules are stored as `lib/<abi>/libpy_<module>.so` and loaded from the APK by a small import hook.
 - The standard library is one uncompressed zip that is copied once per version. The first start took 1.1 to 3.9 s on an
   emulator (up to 29 s on a Mac that was out of memory), later ones 0.1 to 0.5 s. Unpacking it as separate files took
-  over 8 s.
+  over 8 s. On a Galaxy S24 with Scrapy, the first start took 0.5 s, and 0.25 s since 0.2.0, which unpacks the packages
+  with four threads.
 - Python starts once per process. Android recreates activities, and a second start fails.
 - Supports arm64-v8a and x86_64, Android 7 (API 24) and later. Official Python has no 32-bit Android build.
 

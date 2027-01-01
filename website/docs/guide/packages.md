@@ -95,6 +95,8 @@ line does nothing and needs no internet. Everybody who runs `pod install` then n
 
 All options are in the [command's reference](/reference/command-line).
 
+To leave out what your app doesn't need, such as tests, see [A smaller app](/guide/app-size).
+
 ### Keep the folder out of Git
 
 Scrapy's `PythonPackages` takes about 185 MB on disk. You can commit only the exact versions. Put this into a

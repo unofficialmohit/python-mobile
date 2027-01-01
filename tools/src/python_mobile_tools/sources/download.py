@@ -20,6 +20,7 @@ log = logging.getLogger(__name__)
 ATTEMPTS = 4
 TIMEOUT = 20.0  # seconds without any data
 SERVER_ERROR = 500
+ZIP_SUFFIXES = (".aar", ".whl", ".zip")
 
 
 class ChecksumError(RuntimeError):
@@ -86,11 +87,11 @@ def fetch_text(url: str) -> str:
 
 
 def extract(archive: Path, folder: Path) -> None:
-    """Unpack a .tar.* or .whl archive; nothing can be written outside `folder`."""
+    """Unpack an archive, a .tar.* or any kind of zip file; nothing can be written outside `folder`."""
     folder.mkdir(parents=True, exist_ok=True)
-    if archive.suffix == ".whl":
-        with zipfile.ZipFile(archive) as wheel:
-            wheel.extractall(folder)  # noqa: S202 - zipfile drops ".." and absolute paths itself
+    if archive.suffix in ZIP_SUFFIXES:
+        with zipfile.ZipFile(archive) as content:
+            content.extractall(folder)  # noqa: S202 - zipfile drops ".." and absolute paths itself
     else:
         with tarfile.open(archive) as tar:
             tar.extractall(folder, filter="data")

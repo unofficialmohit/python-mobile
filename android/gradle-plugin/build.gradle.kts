@@ -25,6 +25,15 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 }
 
+val dependencyVersions =
+    tasks.register<WriteProperties>("dependencyVersions") {
+        val folder = "generated/dependencies/io/github/unofficialmohit/pythonmobile/gradle"
+        destinationFile = layout.buildDirectory.file("$folder/dependencies.properties")
+        property("coroutines", libs.coroutines.core.get().toString())
+    }
+
+sourceSets.main { resources.srcDir(files(layout.buildDirectory.dir("generated/dependencies")) { builtBy(dependencyVersions) }) }
+
 dependencies {
     compileOnly(libs.android.gradle.api) // the app brings its own version
     testImplementation(libs.junit)

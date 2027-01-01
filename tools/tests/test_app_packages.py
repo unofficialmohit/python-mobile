@@ -2,6 +2,7 @@ import plistlib
 import struct
 import zipfile
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,9 +12,11 @@ from python_mobile_tools.package import (
     audit,
     framework,
     ios_packages,
+    library,
     privacy,
     site_packages,
 )
+from python_mobile_tools.package.site_packages import EVERYTHING, Selection
 from python_mobile_tools.recipes import Target
 
 ANDROID = tuple(android_packages.ABIS.values())
@@ -47,6 +50,13 @@ def elf(*needed: str, alignment: int = 0x4000) -> bytes:
     return header + load + strings + dynamic + names + sections
 
 
+def add_metadata(wheel: zipfile.ZipFile, name: str, *files: str) -> None:
+    folder = f"{name}-1.dist-info"
+    wheel.writestr(f"{folder}/METADATA", f"Name: {name}\nVersion: 1\n")
+    lines = [f"{file},,\n" for file in (*files, f"{folder}/METADATA", f"{folder}/RECORD")]
+    wheel.writestr(f"{folder}/RECORD", "".join(lines))
+
+
 def make_wheels(folder: Path, targets: tuple[Target, ...]) -> dict[Target, list[Path]]:
     """Two wheels per target: one with compiled modules, and one with a command line program."""
     result = {}
@@ -59,12 +69,14 @@ def make_wheels(folder: Path, targets: tuple[Target, ...]) -> dict[Target, list[
             wheel.writestr("example/tests/test_it.py", "")
             wheel.writestr(f"example/sub/fast.cpython-315-{suffix}.so", elf("libhelp-1.so"))
             wheel.writestr("_top.abi3.so", elf("libpython3.15.so"))
+            add_metadata(wheel, "example", "example/__init__.py", "_top.abi3.so")
             if target.platform == "android":
                 wheel.writestr("example.libs/libhelp-1.so", elf("libc.so"))
         program = folder / f"program-{target.name}.whl"
         with zipfile.ZipFile(program, "w") as wheel:
             wheel.writestr("program.py", "")
             wheel.writestr("program-1.data/scripts/run", "")
+            add_metadata(wheel, "program", "program.py", "program-1.data/scripts/run")
         result[target] = [compiled, program]
     return result
 
@@ -99,10 +111,25 @@ def apple_tools(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     return seen
 
 
-def package_for_android(wheels: dict[Target, list[Path]], folder: Path) -> tuple[Path, Path]:
-    output = folder / "libraries", folder / "assets"
-    android_packages.package(wheels, *output, folder / "staging", "3.15")
-    return output
+def package_for_android(
+    wheels: dict[Target, list[Path]],
+    folder: Path,
+    selection: Selection = EVERYTHING,
+) -> tuple[Path, Path]:
+    output = android_packages.Output(folder / "libraries", folder / "assets")
+    android_packages.package(wheels, selection, output, folder / "staging", "3.15")
+    return output.libraries, output.assets
+
+
+def files_in(assets: Path) -> dict[str, bytes]:
+    """All files that a phone unpacks, from every part."""
+    files: dict[str, bytes] = {}
+    for part in (assets / "python-mobile-packages").glob("*.zip"):
+        with zipfile.ZipFile(part) as archive:
+            names = archive.namelist()
+            assert not files.keys() & names
+            files |= {name: archive.read(name) for name in names}
+    return files
 
 
 def test_android_libraries_and_assets(tmp_path: Path) -> None:
@@ -115,10 +142,9 @@ def test_android_libraries_and_assets(tmp_path: Path) -> None:
         }
     folder = assets / "python-mobile-packages"
     assert len((folder / "build-id").read_text(encoding="ascii")) == 16
-    with zipfile.ZipFile(folder / "site-packages.zip") as archive:
-        names = set(archive.namelist())
-        assert archive.read("native-modules.txt").split() == [b"_top", b"example.sub.fast"]
-    assert {"example/data.txt", "example/__pycache__/__init__.cpython-315.pyc"} <= names
+    names = files_in(assets)
+    assert names["native-modules.txt"].split() == [b"_top", b"example.sub.fast"]
+    assert {"example/data.txt", "example/__pycache__/__init__.cpython-315.pyc"} <= set(names)
     assert not any(name.endswith(".so") or ".data" in name for name in names)
 
 
@@ -135,6 +161,93 @@ def test_android_refuses_modules_that_only_some_devices_have(tmp_path: Path) -> 
     add_file(wheels[ANDROID[1]][0], "example/more.abi3.so")
     with pytest.raises(RuntimeError, match=r"only for some devices: \['example\.more'\]"):
         package_for_android(wheels, tmp_path)
+
+
+def test_android_leaves_out_what_is_excluded(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    everything = make_wheels(tmp_path, ANDROID)
+    _, full = package_for_android(everything, tmp_path / "full")
+    patterns = (
+        "**/tests",
+        "example/sub/fast*.so",
+        "program.py",
+        "**/METADATA",
+        "Example",
+        "exampl",
+    )
+    libraries, assets = package_for_android(everything, tmp_path / "small", Selection(patterns))
+
+    assert {path.name for path in (libraries / "arm64-v8a").iterdir()} == {
+        "libpy__top.so",
+        "libhelp-1.so",
+    }
+    left_out = files_in(full).keys() - files_in(assets).keys()
+    assert {name for name in left_out if "__pycache__" not in name} == {
+        "example/tests/test_it.py",
+        "program.py",
+        # nothing is left of this package, so nobody should take it for installed
+        "program-1.dist-info/METADATA",
+        "program-1.dist-info/RECORD",
+    }
+    assert files_in(assets)["native-modules.txt"] == b"_top"
+    ids = {(path / "python-mobile-packages/build-id").read_text("ascii") for path in (full, assets)}
+    assert len(ids) == 2
+    # upper and lower case count, also on a Mac. The metadata of a package that stays can't be left out
+    assert [record.getMessage().split("'")[1] for record in caplog.records] == [
+        "**/METADATA",
+        "Example",
+        "exampl",
+    ]
+
+
+def test_pattern_inside_of_another_is_no_mistake(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    wheels = make_wheels(tmp_path, ANDROID)
+    selection = Selection(("example/tests/test_it.py", "example", "example/tests", "example.libs"))
+    libraries, assets = package_for_android(wheels, tmp_path, selection)
+    assert not caplog.records
+    assert "example-1.dist-info/METADATA" in files_in(assets)  # its module _top is still there
+    assert [path.name for path in (libraries / "x86_64").iterdir()] == ["libpy__top.so"]
+
+
+@pytest.mark.parametrize("pattern", ["", ".", "/", "/etc", "..", "../app", "a/../../b", "a\\b"])
+def test_refuses_patterns_outside_of_the_packages(pattern: str) -> None:
+    with pytest.raises(RuntimeError, match="can't be excluded"):
+        Selection((pattern,))
+
+
+def test_parts_take_about_the_same_time(tmp_path: Path) -> None:
+    sizes = {"a/large.bin": 900_000, **{f"b/{number:03}.py": 100 for number in range(200)}}
+    for name, size in sizes.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_bytes(bytes(size))
+    parts = android_packages._parts(tmp_path)
+    assert len(parts) == android_packages.PARTS
+    assert [path for part in parts for path in part] == sorted(tmp_path / name for name in sizes)
+    first, *others = (len(part) for part in parts)
+    assert first < 15  # the large file counts like many small ones
+    assert max(others) - min(others) <= 1
+    (tmp_path / "one").mkdir()
+    (tmp_path / "one" / "file.py").touch()
+    assert android_packages._parts(tmp_path / "one") == [[tmp_path / "one" / "file.py"]]
+
+
+def test_android_ships_only_bytecode(tmp_path: Path) -> None:
+    _, assets = package_for_android(
+        make_wheels(tmp_path, ANDROID), tmp_path, Selection(sources=False)
+    )
+    names = set(files_in(assets))
+    assert {"example/__init__.pyc", "example/tests/test_it.pyc", "program.pyc"} <= names
+    assert "example/data.txt" in names
+    assert not any(name.endswith(".py") or "__pycache__" in name for name in names)
+
+
+def test_source_without_bytecode_stays(tmp_path: Path) -> None:
+    (tmp_path / "template.py").write_text("{{ name }} = 1", encoding="utf-8")
+    library.remove_sources(tmp_path)
+    assert [path.name for path in tmp_path.iterdir()] == ["template.py"]
 
 
 PACKAGES = ios_packages.PackageSet("PythonPackages", "1.2.0", "3.15", "15.0")
@@ -168,6 +281,27 @@ def test_ios_frameworks(tmp_path: Path, apple_tools: list[list[str]]) -> None:
         assert info["PythonMobileSeries"] == "3.15"
         assert (folder / "Py__top.framework" / "PrivacyInfo.xcprivacy").is_file()
         assert not (module / "PrivacyInfo.xcprivacy").exists()  # uses nothing that needs a reason
+
+
+def test_ios_leaves_out_frameworks_and_sources(
+    tmp_path: Path, apple_tools: list[list[str]], caplog: pytest.LogCaptureFixture
+) -> None:
+    wheels = make_wheels(tmp_path, ios_packages.IOS_TARGETS)
+    # the second pattern matches only on an iPhone, which is enough
+    patterns = ("example/sub/fast*.so", "example/sub/*iphoneos.so", "nothing")
+    packages = replace(PACKAGES, selection=Selection(patterns, sources=False))
+    created = ios_packages.package(packages, wheels, tmp_path / "output", tmp_path / "staging")
+    assert [path.stem for path in created] == ["PythonPackages", "Py__top"]
+    assert len(caplog.records) == 1
+    assert "'nothing'" in caplog.text
+    for part in ios_packages.SLICES:
+        framework = tmp_path / "staging" / part.name / "PythonPackages.framework"
+        files = {path.name for path in (framework / "site-packages").rglob("*") if path.is_file()}
+        assert {"__init__.pyc", "program.pyc", "data.txt"} <= files
+        assert not any(name.endswith(".py") or name.startswith("fast") for name in files)
+    # a signature names every file, so it has to come after the last change
+    signed = [command[-1] for command in apple_tools if command[0] == "codesign"]
+    assert len(signed) == len(set(signed)) == 4
 
 
 def test_ios_frameworks_without_the_intel_simulator(

@@ -5,6 +5,30 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+### Added
+
+- Three settings make an app smaller. Without them, everything stays in as before. With Scrapy, an app takes about 40 %
+  less on a phone.
+  - `exclude` leaves out files and folders of the packages by patterns such as `**/tests`, their compiled modules
+    included. A pattern that matches nothing gives a warning.
+  - `sources = false` leaves out the `.py` files and keeps the compiled ones, which are all that Python needs.
+  - `developerTools = false` leaves out the parts of Python's library for developers, such as `pdb` and `unittest`.
+- `python-mobile sync` has the options `--exclude` and `--no-sources` for the packages of an iOS app.
+- `python-mobile slim-python` leaves the sources and the developer tools out of `Python.xcframework` and out of the
+  Android library.
+
+### Changed
+
+- The first start after an install or update is about twice as fast on Android. With Scrapy it took 0.25 seconds
+  instead of 0.5 on a Galaxy S24, because several threads unpack the packages at the same time.
+
+### Fixed
+
+- On Android, an app could fail with `ModuleNotFoundError` at every start, until it was updated or its data was
+  deleted. It happened when Android stopped the app while it deleted the files of an older version, and a later update
+  came with exactly these files again. Now a folder gets another name before it's deleted, every start removes what an
+  interrupted one left behind, and only folders that were finished are used.
+
 ## [0.1.1] - 2027-01-01
 
 ### Added

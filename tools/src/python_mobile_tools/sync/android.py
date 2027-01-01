@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from python_mobile_tools.own_builds import OwnBuilds
 from python_mobile_tools.package import android_packages
+from python_mobile_tools.package.site_packages import EVERYTHING, Selection
 from python_mobile_tools.sync import packages
 from python_mobile_tools.sync.packages import Chooser
 from python_mobile_tools.sync.settings import Settings, cache_folder
@@ -22,6 +23,7 @@ class App:
 
     minimum_api: int
     abis: tuple[str, ...]
+    selection: Selection = EVERYTHING
 
 
 def lock(
@@ -40,7 +42,7 @@ def lock(
 
 
 def package(
-    lock_file: Path, app: App, *, libraries: Path, assets: Path, wheels: str | None = None
+    lock_file: Path, app: App, output: android_packages.Output, *, wheels: str | None = None
 ) -> None:
     """Fill two empty folders with what the packages of a lock file add to an app."""
     targets = [target for abi, target in android_packages.ABIS.items() if abi in app.abis]
@@ -55,7 +57,7 @@ def package(
     log.info("Adding %d Python packages", len(needed))
     collected = chooser.collect(needed, targets)
     with TemporaryDirectory(prefix="python-mobile-") as staging:
-        android_packages.package(collected, libraries, assets, Path(staging), series)
+        android_packages.package(collected, app.selection, output, Path(staging), series)
 
 
 def _own_builds(settings: Settings, wheels: str | None) -> OwnBuilds:

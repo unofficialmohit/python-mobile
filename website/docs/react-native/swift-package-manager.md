@@ -23,11 +23,11 @@ npx react-native spm update
 
 Run it:
 
-- after every change of `requirements.txt`, `pylock.ios.toml` or `ios.minimumVersion`
+- after every change of `requirements.txt`, `pylock.ios.toml` or the [settings](/react-native/settings)
 - after an update of this library
 - after you have cloned the app, because Git doesn't have the generated files
 
-If you forget it after a change of the packages or of this library, the build stops and names the command. Changes of
+If you forget it after a change of the packages, the settings or this library, the build stops and names the command. Changes of
 your Python modules need only a new build.
 
 ## Go back to CocoaPods

@@ -2,6 +2,7 @@ package io.github.unofficialmohit.pythonmobile.gradle
 
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 
@@ -25,6 +26,25 @@ public interface PythonMobileExtension {
      * the app, and single files.
      */
     public val modules: ConfigurableFileCollection
+
+    /**
+     * Files and folders of the packages to leave out, such as `**\/tests`, `twisted/conch/ssh` or `lxml/html/diff*.so`.
+     *
+     * They are seen from the folder with all packages. `*` stands for any part of a name, and `**` for any folders.
+     */
+    public val exclude: ListProperty<String>
+
+    /**
+     * Whether the app contains the source code of Python's library and of the packages, next to the compiled files that
+     * Python runs. By default it does, because some packages read their own source.
+     */
+    public val sources: Property<Boolean>
+
+    /**
+     * Whether the app contains the parts of Python's library that are for developers: `_pyrepl`, `pdb`, `profiling`,
+     * `pydoc_data`, `unittest` and `_remote_debugging`. By default it does. `doctest` and `cProfile` need them.
+     */
+    public val developerTools: Property<Boolean>
 
     /**
      * Lets an Android library use this plugin, which is otherwise refused.

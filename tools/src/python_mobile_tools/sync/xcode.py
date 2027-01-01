@@ -5,7 +5,7 @@ import json
 import logging
 import shutil
 import sys
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from importlib import resources
 from pathlib import Path
 from string import Template
@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from python_mobile_tools.own_builds import OwnBuilds, index_name
 from python_mobile_tools.package import ios_packages
+from python_mobile_tools.package.site_packages import EVERYTHING, Selection
 from python_mobile_tools.sync.packages import Chooser, lock, requirement_files
 from python_mobile_tools.sync.settings import Settings, cache_folder
 
@@ -38,6 +39,7 @@ class App:
     """Where PythonPackages is created, if that isn't the same folder."""
     lock_file: Path | None = None
     """Where the exact versions are kept, if they aren't in PythonPackages."""
+    selection: Selection = EVERYTHING
 
 
 def sync(
@@ -64,7 +66,7 @@ def sync(
 
     settings = Settings.load()
     target = minimum_ios or settings.ios_deployment_target
-    inputs = _inputs(requirements, settings, wheels)
+    inputs = _inputs(app, settings, wheels)
     if not upgrade and _is_current(output, lock_file, settings, target, inputs):
         log.info("%s is up to date", output)
         return output
@@ -89,7 +91,9 @@ def sync(
         collected = chooser.collect(packages, _targets(chooser, packages))
         log.info("Creating frameworks. This takes a minute or two.")
         frameworks = ios_packages.package(
-            ios_packages.PackageSet(NAME, settings.version, settings.python_series, target),
+            ios_packages.PackageSet(
+                NAME, settings.version, settings.python_series, target, app.selection
+            ),
             collected,
             created / "Frameworks",
             Path(temporary) / "staging",
@@ -133,14 +137,15 @@ def _refuse_other_folders(output: Path) -> None:
         raise RuntimeError(f"{output} isn't from python-mobile: move or rename it first.")
 
 
-def _inputs(requirements: Path, settings: Settings, wheels: str | None) -> list[str]:
+def _inputs(app: App, settings: Settings, wheels: str | None) -> list[str]:
     """Return what decides about the packages, apart from the lock file and the version of iOS."""
-    files = requirement_files(requirements)
+    files = requirement_files(app.folder / "requirements.txt")
     if wheels:
         # unlike a release, a folder with our builds can change
         files.append(Path(wheels) / index_name("ios"))
     return [
         settings.version,
+        json.dumps(asdict(app.selection)),
         *(file.read_text("utf-8") if file.is_file() else "missing" for file in files),
     ]
 

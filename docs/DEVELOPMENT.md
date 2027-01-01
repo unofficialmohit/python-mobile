@@ -125,11 +125,30 @@ Native are here too, so a change in python-mobile-react-native that its users no
   start of every interpreter, so subinterpreters get the hook too.
 - Everything written in Python is one uncompressed zip in the assets. `RuntimeFiles.kt` copies it to the app's storage
   once per version, because Python can't read a file inside an APK.
-- The app's packages are unpacked into real files, because many packages open files next to their own code. Their
+- `VersionedFolders.kt` makes sure that only complete folders are used, also when Android stops the app in the middle.
+  A new folder gets its name after everything is in it. An old one loses its name before it's deleted, which happens
+  on a thread of its own after Python has started. A marker in each folder says that it was finished: before version
+  0.2.0, an interrupted deletion left folders behind that looked complete.
+- The app's packages are unpacked into real files, because many packages open files next to their own code. They are
+  split into four zips of about the same work, so that four threads can unpack them. More threads weren't faster. Their
   compiled modules take part in Python's normal search of those folders, so a compiled module wins over a file or folder
   with the same name, as everywhere else.
 - `sys.executable` stays empty on Android. That is how Python sees that it runs inside an app and sends `print` to the
   system log.
+
+## How parts are left out
+
+A release has each library only once, so an app that leaves something out changes its own copy. `slim_python.py` does
+that for Python, and `site_packages.py` for the packages. The Gradle plugin puts the smaller library in place of the one
+from Maven Central, with the task `slimPythonLibrary`. On iOS, the frameworks are signed again afterwards, because a
+signature names every file.
+
+- `.pyc` files move from `__pycache__` to the place of their `.py` file, because Python ignores `__pycache__` if the
+  source is missing.
+- A package keeps its `.dist-info` as long as anything of it stays. It holds the licence, and other packages ask it for
+  the version.
+- `pydoc` doesn't count as a developer tool: `xmlrpc.server` imports it, and so does Scrapy.
+- On iOS `_remote_debugging` stays, because it's a part of Python's only binary.
 
 ## Packages
 

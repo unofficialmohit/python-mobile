@@ -19,6 +19,16 @@ Set **User Script Sandboxing** to **No** in the build settings of your app targe
 The real reason is further up in the output of `pod install`. Often it is a package that doesn't work on iOS, or no
 connection to GitHub.
 
+### `… has an unknown setting` or `The settings are in …`
+
+The [settings](/react-native/settings) have a name that doesn't exist, often a misspelt one, or are in two places at
+once. The message names both.
+
+### `… in exclude matches nothing in the Python packages`
+
+This is only a warning. The pattern is misspelt, or a newer version of the package has no such file anymore. Patterns
+start at the folder with all packages: `lxml/includes`, not `includes`.
+
 ### `… has compiled code, but no version for iPhones` (or `Android`)
 
 Nobody has built this package for phones. Look for another package that does the same and is written only in Python. See
@@ -44,6 +54,11 @@ Build the app again: reloading the JavaScript doesn't bring new Python files. Ch
 
 The phone has a 32-bit processor, for which Python has no version. The rest of your app works. Catch the error, and hide
 what needs Python.
+
+### `ModuleNotFoundError` for a part of a package or of Python
+
+Your settings leave it out. Remove the pattern from [`exclude`](/react-native/settings#exclude), or set
+[`developerTools`](/react-native/settings#developertools) to `true` for modules such as `unittest`.
 
 ### A call never returns
 

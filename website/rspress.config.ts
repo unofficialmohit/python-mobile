@@ -68,6 +68,7 @@ export default defineConfig({
             { text: 'Calling Python', link: '/guide/calling-python' },
             { text: 'Packages from PyPI', link: '/guide/packages' },
             { text: 'Crawling with Scrapy', link: '/guide/scrapy' },
+            { text: 'A smaller app', link: '/guide/app-size' },
           ],
         },
         {

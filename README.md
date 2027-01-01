@@ -130,6 +130,41 @@ does nothing and needs no internet. Everybody who runs `pod install` then needs 
 | Keep the folder out of Git | Scrapy's takes about 185 MB on disk. You can commit only `PythonPackages/pylock.toml`, which holds the exact versions: put the lines `PythonPackages/*` and `!PythonPackages/pylock.toml` into a `.gitignore` next to it. Then everybody runs `python-mobile sync` once after cloning, or just `pod install` with the line above |
 | `pod install` says `No such file or directory - python-mobile` | The command isn't installed on this computer. Install it as described above, and run `uv tool update-shell` if your terminal can't find it either |
 
+### Make the app smaller
+
+Packages and Python's own library contain a lot that an app never uses. Three settings leave it out. Without them,
+everything stays in.
+
+```kotlin
+pythonMobile {
+    exclude = listOf("**/tests", "**/test", "twisted/conch/ssh")
+    sources = false
+    developerTools = false
+}
+```
+
+| Setting | On iOS | What it leaves out |
+| --- | --- | --- |
+| `exclude` | `python-mobile sync --exclude '**/tests'`, once for each pattern | Files and folders of the packages. `*` stands for any part of a name, `**` for any folders. Compiled modules that match go too, and a pattern that matches nothing gives a warning |
+| `sources = false` | `python-mobile sync --no-sources` | The `.py` files. Python runs the compiled `.pyc` files next to them anyway. Error messages then name file and line, but don't show the line itself |
+| `developerTools = false` | [`python-mobile slim-python`](https://python-mobile.github.io/reference/command-line) | `pdb`, `profiling`, `unittest`, `_pyrepl`, `pydoc_data` and `_remote_debugging`. `doctest`, `cProfile` and Scrapy's command line need them |
+
+This is what it saves with Scrapy and its 47 packages. "Smallest" also leaves out the parts of Twisted and lxml that
+crawling doesn't need; the [Scrapy guide](https://python-mobile.github.io/guide/scrapy) has that list.
+
+| Android (arm64) | Everything | Without tests, sources and developer tools | Smallest |
+| --- | --- | --- | --- |
+| APK | 64.1 MB | 49.7 MB | 46.4 MB |
+| Unpacked on the phone, besides the APK | 84.5 MB | 35.4 MB | 32.1 MB |
+| First start after an update | 0.25 s | 0.16 s | 0.15 s |
+
+| iOS (iPhone) | Everything | Without tests, sources and developer tools | Smallest |
+| --- | --- | --- | --- |
+| Python and packages in the app | 122.6 MB | 72.8 MB | 67.7 MB |
+| The same, compressed | 42.6 MB | 28.0 MB | 26.0 MB |
+
+**Test your app after you leave something out.** A module that is missing shows up only when your code imports it.
+
 ## Use
 
 Put your modules in a folder named `python`:
@@ -168,9 +203,9 @@ println(result["text"]?.stringValue) // Hello Ada!
 - **Threads:** calls run one after another on one background thread, so they never block your interface. Start a
   server or another endless task in a `threading.Thread` from Python; otherwise later calls wait for it.
 - **Output:** `print` goes to the system log. On iOS, `PythonConfiguration(output: .standardOutput)` changes that.
-- **First start on Android:** Python's library is copied out of the APK once after every install or update. That took
-  one to four seconds on an emulator, and up to 29 on a computer that had run out of memory. Later starts took 0.1 to
-  0.5 seconds, and up to 1.6 on a busy computer.
+- **First start on Android:** Python's library and your packages are copied out of the APK once after every install or
+  update. With Scrapy and its 47 packages that took 0.25 seconds on a Galaxy S24, and 0.15 in a
+  [smaller app](#make-the-app-smaller). Later starts took 0.06. Emulators and older phones need longer.
 
 ### Crawling
 

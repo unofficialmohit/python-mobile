@@ -35,3 +35,9 @@ Some packages, such as numpy, need a newer iOS than your app. The build says whi
 [`ios.minimumVersion`](/react-native/settings#iosminimumversion).
 
 For Scrapy, see [Crawling with Scrapy](/guide/scrapy).
+
+## Leave out what you don't need
+
+Packages bring tests and other parts that an app never uses. The settings
+[`exclude`, `sources` and `developerTools`](/react-native/settings#exclude) leave them out. With Scrapy, an app takes
+about 40 % less on the phone.

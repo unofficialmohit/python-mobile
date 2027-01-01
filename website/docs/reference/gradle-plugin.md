@@ -24,6 +24,9 @@ pythonMobile {
     lockFile = file("../pylock.android.toml")
     abis = setOf("arm64-v8a", "x86_64")
     modules.from("../python")
+    exclude = listOf("**/tests")
+    sources = false
+    developerTools = false
 }
 ```
 
@@ -45,6 +48,21 @@ default the ones that the app is limited to with `abiFilters`, otherwise both.
 The app's own Python modules, if they aren't in `src/main/assets/python`: folders, whose contents are copied into the
 app, and single files.
 
+### `exclude`
+
+Files and folders of the packages to leave out, as patterns such as `**/tests`, `twisted/conch/ssh` or
+`lxml/html/diff*.so`. By default none. See [A smaller app](/guide/app-size#leave-out-parts-of-packages).
+
+### `sources`
+
+With `false`, the app gets only the compiled files of Python's library and of the packages, without the `.py` files. By
+default `true`. See [Leave out the sources](/guide/app-size#leave-out-the-sources).
+
+### `developerTools`
+
+With `false`, the parts of Python's library for developers are left out, such as `pdb` and `unittest`. By default
+`true`. See [Leave out the developer tools](/guide/app-size#leave-out-the-developer-tools).
+
 ### `allowLibrary`
 
 Lets an Android library use this plugin, which is otherwise refused. It is for a library that brings Python to apps
@@ -64,6 +82,7 @@ The build runs them by itself when they are needed.
 | `lockPythonPackages` | Chooses the exact versions of the packages and writes them to the lock file. With `--upgrade`, it chooses the newest versions again |
 | `preparePythonPackages` | Downloads the packages and arranges them for the APK |
 | `copyPythonModules` | Copies the folders from `modules` into the app |
+| `slimPythonLibrary` | Creates a smaller copy of python-mobile's library. Exists only with `sources = false` or `developerTools = false` |
 
 ## What it downloads
 

@@ -61,4 +61,6 @@ public abstract class PythonMobileTask : DefaultTask() {
             }
         if (result.exitValue != 0) throw GradleException(errors.toString(Charsets.UTF_8).trim())
     }
+
+    protected fun noSources(sources: Boolean): Array<String> = if (sources) emptyArray() else arrayOf("--no-sources")
 }

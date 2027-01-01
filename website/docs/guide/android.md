@@ -94,9 +94,9 @@ ask the user about either.
 
 ## The first start
 
-Python's library is copied out of the APK once after every install or update. That took one to four seconds on an
-emulator, and up to 29 on a computer that had run out of memory. Later starts took 0.1 to 0.5 seconds, and up to 1.6 on
-a busy computer. So start Python early, for example while your first screen appears.
+Python's library and your packages are copied out of the APK once after every install or update. With Scrapy and its 47
+packages that took 0.25 seconds on a Galaxy S24, and 0.15 in a [smaller app](/guide/app-size). Later starts took 0.06.
+Emulators and older phones need longer. So start Python early, for example while your first screen appears.
 
 ## Next steps
 

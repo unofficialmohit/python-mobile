@@ -30,6 +30,8 @@ log = logging.getLogger(__name__)
 # compiled modules that exist only for CPython's own tests
 TEST_MODULES = ("_ctypes_test", "_test*", "_xxtestfuzz", "xx*")
 
+BUILD_ID = "build-id"
+
 # Python runs this module at the start of every interpreter, subinterpreters included
 SITE_CUSTOMIZE = """\
 from python_mobile import native_modules, paths
@@ -60,12 +62,26 @@ def package(project: Project, prefixes: dict[str, Path]) -> Path:
     for prefix in prefixes.values():
         copy_standard_library(prefix / "lib" / f"python{series}", library)
     add_packages(project, library)
-    (library / "sitecustomize.py").write_text(SITE_CUSTOMIZE.format(names=names), encoding="utf-8")
+    (library / "sitecustomize.py").write_text(customize(names), encoding="utf-8")
     compile_bytecode(python, library, shown_as=f"python{series}", beside_source=True)
 
     _write_assets(library, output / "assets" / "python-mobile", series)
     log.info("Created %s", output)
     return output
+
+
+def customize(names: list[str]) -> str:
+    """Return the module that lets Python find the compiled ones."""
+    return SITE_CUSTOMIZE.format(names=names)
+
+
+def write_build_id(assets: Path) -> None:
+    """Tell an updated app that the copy it made of these files is out of date."""
+    digest = hashlib.sha256()
+    for file in sorted(assets.iterdir()):
+        if file.name != BUILD_ID:
+            digest.update(file.read_bytes())
+    (assets / BUILD_ID).write_text(digest.hexdigest()[:16], encoding="ascii")
 
 
 def _copy_native(source: Path, target: Path, series: str) -> list[str]:
@@ -91,8 +107,5 @@ def _write_assets(library: Path, assets: Path, series: str) -> None:
     archive = assets / f"python{series.replace('.', '')}.zip"
     write_zip(library, archive)
     # OpenSSL reads its certificates itself and can't look into a zip
-    certificates = shutil.copyfile(library / "certifi" / "cacert.pem", assets / "cacert.pem")
-
-    # tells an updated app that the copy it made of these files is out of date
-    digest = hashlib.sha256(archive.read_bytes() + certificates.read_bytes())
-    (assets / "build-id").write_text(digest.hexdigest()[:16], encoding="ascii")
+    shutil.copyfile(library / "certifi" / "cacert.pem", assets / "cacert.pem")
+    write_build_id(assets)
