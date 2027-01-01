@@ -137,13 +137,16 @@ class PythonTest {
         root.resolve("runtime-old/lib").mkdirs() // left by the version before
         root.resolve("runtime.partial/lib/broken").mkdirs() // left by an interrupted copy
 
-        val folder = RuntimeFiles(context, root).runtime()
-        assertEquals(setOf("cacert.pem", "build-id", "lib"), folder.list()?.toSet())
+        val files = RuntimeFiles(context, root)
+        val folder = files.install().runtime
+        files.cleanUp()
+        val names = setOf("cacert.pem", "build-id", "lib", VersionedFolders.FINISHED, VersionedFolders.SAVED)
+        assertEquals(names, folder.list()?.toSet())
         assertEquals(1, folder.resolve("lib").list()?.size)
         assertEquals(setOf(folder.name, "lock"), root.list()?.toSet())
 
         val copied = folder.resolve("cacert.pem").apply { setLastModified(0) }
-        assertEquals(folder, RuntimeFiles(context, root).runtime())
+        assertEquals(folder, RuntimeFiles(context, root).install().runtime)
         assertEquals("copied again", 0, copied.lastModified())
         root.deleteRecursively()
     }

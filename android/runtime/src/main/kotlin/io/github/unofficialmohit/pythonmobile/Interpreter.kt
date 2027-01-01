@@ -1,8 +1,12 @@
 package io.github.unofficialmohit.pythonmobile
 
 import android.content.Context
+import android.os.Process
 import android.system.Os
+import android.util.Log
 import java.io.File
+import java.io.IOException
+import kotlin.concurrent.thread
 
 /** Calls into the C runtime. Everything here must run on the Python thread. */
 internal object Interpreter {
@@ -13,16 +17,40 @@ internal object Interpreter {
             throw PythonException.StartFailed("this app has no Python library for the device's processor", error)
         }
         val files = RuntimeFiles(context)
-        val home = files.runtime()
-        setEnvironment(context, home.resolve("cacert.pem").path, files.packages())
+        try {
+            start(context, configuration, files)
+        } finally {
+            // also after a failure, which a lack of space may have caused
+            cleanUp(files)
+        }
+    }
+
+    private fun start(context: Context, configuration: PythonConfiguration, files: RuntimeFiles) {
+        val installed = files.install(withAppModules = configuration.modulePaths == null)
+        val home = installed.runtime
+        setEnvironment(context, home.resolve("cacert.pem").path, installed.packages)
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE)
         NativeRuntime.start(home.path.encodeToByteArray(), connectivityManager)?.let {
             throw PythonException.StartFailed(it.decodeToString())
         }
 
-        val modulePaths = configuration.modulePaths ?: listOfNotNull(files.appModules())
+        val modulePaths = configuration.modulePaths ?: listOfNotNull(installed.appModules)
         val arguments = listOf(modulePaths, configuration.environment).map(PythonValue::of)
         call("python_mobile.startup", "configure", arguments, emptyMap())
+    }
+
+    /** Works in the background, because deleting thousands of files would delay Python. */
+    private fun cleanUp(files: RuntimeFiles) {
+        thread(name = "python-cleanup") {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            try {
+                files.cleanUp()
+            } catch (error: IOException) {
+                Log.w("python-mobile", "Old files stay until the next start", error)
+            } catch (error: PythonException) {
+                Log.w("python-mobile", "Old files stay until the next start", error)
+            }
+        }
     }
 
     fun run(source: String) {

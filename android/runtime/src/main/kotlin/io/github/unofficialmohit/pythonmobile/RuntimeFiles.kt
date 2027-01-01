@@ -1,9 +1,11 @@
 package io.github.unofficialmohit.pythonmobile
 
 import android.content.Context
+import android.provider.Settings
+import io.github.unofficialmohit.pythonmobile.VersionedFolders.Content
 import java.io.File
 import java.io.FileOutputStream
-import java.io.RandomAccessFile
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
@@ -13,67 +15,66 @@ import java.util.zip.ZipInputStream
  */
 internal class RuntimeFiles(
     private val context: Context,
-    private val root: File = File(context.noBackupFilesDir, "python-mobile"),
+    root: File = File(context.noBackupFilesDir, "python-mobile"),
 ) {
-    /** The folder with the standard library in `lib/`, and `cacert.pem`. */
-    fun runtime(): File {
-        return install("runtime", buildId(ASSETS)) { target ->
-            for (name in context.assets.list(ASSETS).orEmpty()) {
+    /** Where the files are. */
+    class Installed(
+        /** The folder with the standard library in `lib/`, and `cacert.pem`. */
+        val runtime: File,
+        /** The folder with the packages that the Gradle plugin added, or null when there are none. */
+        val packages: File?,
+        /** The app's own Python modules from `assets/python`, or null when it has none or doesn't want them. */
+        val appModules: File?,
+    )
+
+    private val folders = VersionedFolders(root, boot = { boot }, sync = NativeRuntime::syncFiles)
+
+    /** How often the phone was started, or null if it doesn't say. */
+    private val boot by lazy {
+        Settings.Global.getString(context.contentResolver, Settings.Global.BOOT_COUNT)?.ifEmpty { null }
+    }
+
+    private val runtime by lazy {
+        Content("runtime", buildId(ASSETS)) { target ->
+            context.assets.list(ASSETS).orEmpty().map { name ->
                 // Python looks for its zip in lib/
                 val folder = if (name.endsWith(".zip")) target.resolve("lib") else target
-                copy("$ASSETS/$name", folder.resolve(name))
+                ({ copy("$ASSETS/$name", folder.resolve(name)) })
             }
         }
     }
 
-    /** The folder with the packages that the Gradle plugin added, or null when there are none. */
-    fun packages(): File? {
-        if (context.assets.list(PACKAGES).isNullOrEmpty()) {
-            // an earlier version of the app may have had some
-            removeOldVersions("packages", null)
-            return null
+    private val packages by lazy {
+        if (!exists(PACKAGES)) return@lazy null
+        Content("packages", buildId(PACKAGES)) { target ->
+            val archives = context.assets.list(PACKAGES).orEmpty().filter { it.endsWith(".zip") }
+            archives.map { name -> ({ unpack("$PACKAGES/$name", target) }) }
         }
-        return install("packages", buildId(PACKAGES)) { unpack("$PACKAGES/site-packages.zip", it) }
     }
 
-    /** The app's own Python modules from `assets/python`, or null when it has none. */
-    fun appModules(): File? {
-        if (context.assets.list(APP_MODULES).isNullOrEmpty()) return null
+    private val appModules by lazy {
+        if (!exists(APP_MODULES)) return@lazy null
         val updated = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
-        return install("app", updated.toString()) { copyAll(APP_MODULES, it) }
+        Content("app", updated.toString()) { target -> listOf { copyAll(APP_MODULES, target) } }
     }
+
+    /** Returns all files, and copies the ones of a new version first. */
+    fun install(withAppModules: Boolean = true): Installed {
+        val modules = appModules.takeIf { withAppModules }
+        val contents = listOfNotNull(runtime, packages, modules)
+        val installed = contents.zip(folders.install(contents)).toMap()
+        return Installed(installed.getValue(runtime), packages?.let(installed::get), modules?.let(installed::get))
+    }
+
+    /** Finishes what Python needn't wait for: see [VersionedFolders.cleanUp]. */
+    fun cleanUp() {
+        folders.cleanUp(listOfNotNull(runtime, packages, appModules).map { it.folderName }.toSet())
+    }
+
+    private fun exists(folder: String): Boolean = !context.assets.list(folder).isNullOrEmpty()
 
     private fun buildId(folder: String): String =
         context.assets.open("$folder/build-id").use { it.readBytes().decodeToString() }
-
-    /** Returns the folder for this version, and creates it when this is the version's first start. */
-    private fun install(name: String, version: String, fill: (File) -> Unit): File {
-        val target = root.resolve("$name-$version")
-        if (target.isDirectory) return target
-        root.mkdirs()
-        // an app can have several processes, and each can start its own Python
-        RandomAccessFile(root.resolve("lock"), "rw").use { file ->
-            file.channel.lock().use {
-                if (!target.isDirectory) {
-                    // only a finished folder gets the final name, so an interrupted copy is never used
-                    val partial = root.resolve("$name.partial")
-                    partial.deleteRecursively()
-                    fill(partial)
-                    // otherwise a crash of the phone could leave a finished folder with empty files
-                    NativeRuntime.syncFiles()
-                    if (!partial.renameTo(target)) throw PythonException.StartFailed("can't create $target")
-                    removeOldVersions(name, target)
-                }
-            }
-        }
-        return target
-    }
-
-    private fun removeOldVersions(name: String, current: File?) {
-        for (folder in root.listFiles().orEmpty()) {
-            if (folder.name.substringBeforeLast('-') == name && folder != current) folder.deleteRecursively()
-        }
-    }
 
     private fun copyAll(asset: String, target: File) {
         val children = context.assets.list(asset).orEmpty()
@@ -83,18 +84,27 @@ internal class RuntimeFiles(
 
     private fun copy(asset: String, target: File) {
         target.parentFile?.mkdirs()
-        context.assets.open(asset).use { input ->
-            FileOutputStream(target).use { input.copyTo(it, BUFFER_SIZE) }
-        }
+        context.assets.open(asset).use { write(it, target, ByteArray(BUFFER_SIZE)) }
     }
 
     private fun unpack(archive: String, target: File) {
         val folders = mutableSetOf<File>()
+        val buffer = ByteArray(BUFFER_SIZE) // one for thousands of small files
         ZipInputStream(context.assets.open(archive).buffered(BUFFER_SIZE)).use { zip ->
             for (entry in generateSequence(zip::getNextEntry)) {
                 val file = target.resolve(entry.name)
                 file.parentFile?.let { if (folders.add(it)) it.mkdirs() }
-                FileOutputStream(file).use { zip.copyTo(it) }
+                write(zip, file, buffer)
+            }
+        }
+    }
+
+    private fun write(input: InputStream, target: File, buffer: ByteArray) {
+        FileOutputStream(target).use { output ->
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                output.write(buffer, 0, count)
             }
         }
     }
@@ -103,6 +113,6 @@ internal class RuntimeFiles(
         const val ASSETS = "python-mobile"
         const val PACKAGES = "python-mobile-packages"
         const val APP_MODULES = "python"
-        const val BUFFER_SIZE = 1 shl 20
+        const val BUFFER_SIZE = 1 shl 18
     }
 }
