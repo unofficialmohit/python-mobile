@@ -32,6 +32,8 @@ examples/android/**/build/
 
 .DS_Store
 
+# Node.js
+node_modules/
+
 # the website
-/website/node_modules/
 /website/build/
