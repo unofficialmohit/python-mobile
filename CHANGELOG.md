@@ -5,6 +5,8 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
 ### Added
 
 - The release on GitHub also has the Android library and its Gradle plugin, for React Native apps that can't get them

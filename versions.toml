@@ -2,7 +2,7 @@
 # After a change run `uv run python-mobile-tools render`; CI fails when the generated manifests are out of date.
 
 [library]
-version = "0.1.0"
+version = "0.1.1"
 repository = "https://github.com/unofficialmohit/python-mobile"
 ios_deployment_target = "15.0"
 
@@ -67,5 +67,5 @@ sha256 = "f16a8c333b11056609b5827f2ea7fe863fd73b6110cc8626bcb4ff1e848f34c5"
 
 # sha256: of the zip files that Swift Package Manager and CocoaPods download. Empty until this version is released.
 [artifacts]
-"Python.xcframework.zip" = "596c46d015bf2531d66e8396ca611108f24997d5a2c983af76c25a52bd1f3e7b"
-"python-mobile-cocoapods.zip" = "8f3643eaa8e985ec71ced076dd8b6d4f7c063059b2950493f2d48becc23dec48"
+"Python.xcframework.zip" = "4e7b1f9747ead7765c98eba7806d6ecc6c49747283ea7b0732df26f3622993a5"
+"python-mobile-cocoapods.zip" = "d01d990bd88d7370e36ff4b0beba1d1212ee70f4a93a1a0c32a961feed4807c8"

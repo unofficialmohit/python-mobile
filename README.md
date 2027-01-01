@@ -37,7 +37,7 @@ Manager doesn't need this.
 ```kotlin
 plugins {
     id("com.android.application")
-    id("io.github.unofficialmohit.python-mobile") version "0.1.0"
+    id("io.github.unofficialmohit.python-mobile") version "0.1.1"
 }
 ```
 

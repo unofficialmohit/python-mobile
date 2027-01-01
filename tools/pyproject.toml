@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "python-mobile-tools"
-version = "0.1.0"
+version = "0.1.1"
 description = "Adds Python packages to mobile apps that use python-mobile, and builds python-mobile itself."
 readme = "README.md"
 license = "MIT"
