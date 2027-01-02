@@ -5,6 +5,8 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
 ### Added
 
 - Python code learns when the app goes to the background and when it comes back, on iOS and Android: `on_pause` and

@@ -2,12 +2,12 @@
 Pod::Spec.new do |s|
   s.name = 'python-mobile'
   s.module_name = 'PythonMobile'
-  s.version = '0.2.0'
+  s.version = '0.3.0'
   s.summary = 'Python 3.15.3 inside your app, with no build scripts.'
   s.homepage = 'https://github.com/unofficialmohit/python-mobile'
   s.license = { :type => 'MIT', :file => 'LICENSE' }
   s.author = 'python-mobile contributors'
-  s.source = { :http => 'https://github.com/unofficialmohit/python-mobile/releases/download/0.2.0/python-mobile-cocoapods.zip', :sha256 => 'ea0d31e1149c14d57fe0ec93cae428e1ba0dce68ba7f744c79939f7bd61c4acf' }
+  s.source = { :http => 'https://github.com/unofficialmohit/python-mobile/releases/download/0.3.0/python-mobile-cocoapods.zip', :sha256 => 'cf92eb7239c69bc88c845bdd5a38d7264c9969db3bd6abfe074d45fa2ef892e6' }
 
   s.platform = :ios, '15.0'
   s.swift_versions = ['6.0']
