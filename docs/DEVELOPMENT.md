@@ -140,8 +140,9 @@ Native are here too, so a change in python-mobile-react-native that its users no
 
 A release has each library only once, so an app that leaves something out changes its own copy. `slim_python.py` does
 that for Python, and `site_packages.py` for the packages. The Gradle plugin puts the smaller library in place of the one
-from Maven Central, with the task `slimPythonLibrary`. On iOS, the frameworks are signed again afterwards, because a
-signature names every file.
+from Maven Central, with the task `slimPythonLibrary`. An app gets it as a file. Android allows no such file in a
+library module, so there the module offers it as a second result besides its AAR, and the app gets both. On iOS, the
+frameworks are signed again afterwards, because a signature names every file.
 
 - `.pyc` files move from `__pycache__` to the place of their `.py` file, because Python ignores `__pycache__` if the
   source is missing.

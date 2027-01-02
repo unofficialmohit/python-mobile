@@ -5,6 +5,12 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+### Fixed
+
+- With `sources = false` or `developerTools = false` in a library module, as in React Native apps, Gradle built no AAR
+  of that module: "Direct local .aar file dependencies are not supported when building an AAR".
+  `./gradlew assembleRelease` for a whole project failed because of it. Building only the app worked.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added
