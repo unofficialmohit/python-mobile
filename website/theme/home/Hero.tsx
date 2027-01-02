@@ -10,7 +10,7 @@ export function HomeHero() {
     <header className="dw-hero">
       <div className="dw-hero__title">
         <p className="dw-hero__brand">
-          <img src="/logo.svg" alt="" width="28" height="28" />
+          <span className="dw-logo" aria-hidden="true" />
           python-mobile
         </p>
         <h1>{hero.name}</h1>

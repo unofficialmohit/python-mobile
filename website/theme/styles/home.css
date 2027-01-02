@@ -62,6 +62,14 @@ html:root .rp-home-background {
   letter-spacing: -0.04em;
 }
 
+/* As high as the letters with their ascenders, in the accent of the mode */
+.dw-logo {
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--dw-accent-text);
+  mask: url('../../docs/public/logo.svg') center / contain no-repeat;
+}
+
 .dw-hero h1 {
   max-width: 11em;
   margin: 0;
@@ -288,8 +296,8 @@ html:root .rp-home-background {
   .dw-banner {
     margin-inline: 8px;
     background:
-      linear-gradient(90deg, var(--dw-banner-from), transparent 130%),
-      url('../assets/banner.svg') right -180px center / auto 100% no-repeat,
+      linear-gradient(90deg, var(--dw-banner-from), transparent 90%),
+      url('../assets/banner.svg') right -11vw center / auto min(100%, 42vw) no-repeat,
       var(--dw-banner-to);
   }
 }

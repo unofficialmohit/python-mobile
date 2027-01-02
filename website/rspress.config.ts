@@ -24,8 +24,13 @@ export default defineConfig({
   title: 'python-mobile',
   description: 'Real CPython inside iOS, Android and React Native apps, with packages from PyPI.',
   icon: '/favicon.svg',
-  logo: '/logo.svg',
+  logo: { light: '/logo.svg', dark: '/logo-dark.svg' },
   logoText: 'python-mobile',
+  // for the home screen of a phone; browsers that can't show an SVG look for favicon.ico by themselves
+  head: [
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    ['link', { rel: 'manifest', href: '/site.webmanifest' }],
+  ],
   siteOrigin: ORIGIN,
   lang: 'en',
   llms: true,

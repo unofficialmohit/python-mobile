@@ -6,7 +6,7 @@ export function HomeFooter() {
   return (
     <footer className="dw-footer">
       <p className="dw-footer__brand">
-        <img src="/logo.svg" alt="" width="20" height="20" />
+        <span className="dw-logo" aria-hidden="true" />
         python-mobile
       </p>
       <p className="dw-footer__note">
