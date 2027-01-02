@@ -11,6 +11,7 @@ Python itself is complete, but iOS and Android don't let an app do everything th
 | `subprocess`, `multiprocessing` | fail: an app can't start other programs | restricted by the system |
 | `tkinter` | doesn't exist | doesn't exist |
 | Installing packages while the app runs | not possible | not possible |
+| A server while the phone is locked | iOS closes its port: [start it again](/guide/server) | keeps its port |
 | 32-bit processors | no such iPhone runs iOS 15 | not supported, Python has no version for them |
 
 ## In place of these

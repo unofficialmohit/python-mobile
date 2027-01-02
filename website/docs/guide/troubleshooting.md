@@ -64,6 +64,11 @@ The message mentions the sandbox. Your app target sets `ENABLE_USER_SCRIPT_SANDB
 The folder `python` isn't in the app, or Xcode added its files as a group. Remove the reference, add the folder again,
 and choose **Create folder references**.
 
+### A server refuses connections after the phone was locked
+
+iOS has closed its port. Check it when the app comes back, and start the server again: see
+[Run a server](/guide/server).
+
 ## Android
 
 ### `Apply python-mobile's plugin to the app, not to a library`

@@ -5,6 +5,13 @@ minor version, a new CPython series (3.16) the major version.
 
 ## [Unreleased]
 
+### Added
+
+- Python code learns when the app goes to the background and when it comes back, on iOS and Android: `on_pause` and
+  `on_resume` in the new module `python_mobile.lifecycle` call any function then. The functions run on a thread of their
+  own, so they don't block the interface. On an iPhone, a server needs this: iOS closes its port when the phone is
+  locked. See [Run a server](https://python-mobile.github.io/guide/server).
+
 ### Fixed
 
 - With `sources = false` or `developerTools = false` in a library module, as in React Native apps, Gradle built no AAR

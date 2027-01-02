@@ -108,6 +108,9 @@ All codes are in the [reference](/react-native/api#pythonerror).
 Python runs on its own thread, so it never blocks your interface. Calls run one after another. Start a server or
 another endless task in a `threading.Thread`, otherwise later calls wait for it.
 
+Python code can also run when the app goes to the background or comes back, without `AppState`. A server needs that on an
+iPhone: see [Run a server](/guide/server).
+
 ## Output
 
 `print` writes to the system log: Logcat on Android, and the Console app on a Mac for iOS. It doesn't appear in Metro's

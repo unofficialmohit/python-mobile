@@ -68,6 +68,7 @@ export default defineConfig({
             { text: 'Calling Python', link: '/guide/calling-python' },
             { text: 'Packages from PyPI', link: '/guide/packages' },
             { text: 'Crawling with Scrapy', link: '/guide/scrapy' },
+            { text: 'Run a server', link: '/guide/server' },
             { text: 'A smaller app', link: '/guide/app-size' },
           ],
         },
@@ -87,6 +88,7 @@ export default defineConfig({
             { text: 'Swift', link: '/reference/swift' },
             { text: 'Kotlin', link: '/reference/kotlin' },
             { text: 'TypeScript', link: '/react-native/api' },
+            { text: 'Python', link: '/reference/python' },
           ],
         },
         {

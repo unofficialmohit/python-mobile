@@ -25,7 +25,7 @@ final class PythonThread: @unchecked Sendable {
     }
   }
 
-  private func enqueue(_ job: @escaping @Sendable () -> Void) {
+  func enqueue(_ job: @escaping @Sendable () -> Void) {
     condition.withLock {
       jobs.append(job)
       if !isStarted {

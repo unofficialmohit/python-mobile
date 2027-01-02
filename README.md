@@ -201,7 +201,8 @@ println(result["text"]?.stringValue) // Hello Ada!
 - **Errors:** a Python exception becomes `PythonError.exception` in Swift and `PythonException.Raised` in Kotlin, with
   its type, message and traceback.
 - **Threads:** calls run one after another on one background thread, so they never block your interface. Start a
-  server or another endless task in a `threading.Thread` from Python; otherwise later calls wait for it.
+  [server](#run-a-server) or another endless task in a `threading.Thread` from Python; otherwise later calls wait for
+  it.
 - **Output:** `print` goes to the system log. On iOS, `PythonConfiguration(output: .standardOutput)` changes that.
 - **First start on Android:** Python's library and your packages are copied out of the APK once after every install or
   update. With Scrapy and its 47 packages that took 0.25 seconds on a Galaxy S24, and 0.15 in a
@@ -250,6 +251,65 @@ def titles():
 ```swift
 let titles = try await Python.shared.call("shop", "titles").arrayValue
 ```
+
+### Run a server
+
+Start it in a thread, so that other calls don't wait for it. On an iPhone it also needs a check: if the phone is locked
+while your app is in the background, iOS closes the server's port, and the server doesn't notice. So connect to the port
+whenever the app comes back. If that fails, start a new server with the same address and handler:
+
+```python
+# python/server.py
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from python_mobile.lifecycle import on_resume
+
+server = None
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Hello from Python")
+
+
+def start(port=8000):
+    if server is None:
+        serve(("127.0.0.1", port), Handler)
+
+
+def serve(address, handler):
+    global server
+    server = ThreadingHTTPServer(address, handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
+@on_resume
+def restart_if_closed():
+    if server is None:
+        return
+    try:
+        socket.create_connection(server.server_address, timeout=2).close()
+    except OSError:
+        server.shutdown()
+        server.server_close()
+        serve(server.server_address, server.RequestHandlerClass)
+```
+
+```swift
+try await Python.shared.call("server", "start")
+```
+
+`on_resume` and `on_pause` call any function without arguments when the app comes back or goes to the background, on iOS
+and Android. The functions run one after another on a thread of their own, so they never block your interface, and don't
+wait for a call that is still running. An error in one goes to the system log and doesn't stop the others.
+[The website](https://python-mobile.github.io/guide/server) has more about both.
+
+**To test it,** open the app from the home screen, lock the phone for a minute, unlock it and open the app again. The
+server must answer. Don't start the app from Xcode for this: while its debugger is attached, iOS keeps the app running.
 
 ## What a phone doesn't allow
 

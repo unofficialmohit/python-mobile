@@ -18,7 +18,9 @@ public final class Python: Sendable {
   /// A process can hold only one interpreter.
   public static let shared = Python()
 
-  private let thread = PythonThread(name: "python", stackSize: 16 << 20)
+  static let stackSize = 16 << 20  // enough for deep Python recursion
+
+  private let thread = PythonThread(name: "python", stackSize: stackSize)
   private let state = InterpreterState()
 
   private init() {}
@@ -28,7 +30,10 @@ public final class Python: Sendable {
   /// Python can't be restarted in the same process, so a failed start fails the same way every time.
   public func start(_ configuration: PythonConfiguration = PythonConfiguration()) async throws {
     try await thread.perform { [state] in
-      try state.startOnce { try Interpreter.start(configuration) }
+      try state.startOnce {
+        try Interpreter.start(configuration)
+        AppEvents.observe()
+      }
     }
   }
 

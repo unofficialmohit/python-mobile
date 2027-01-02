@@ -64,6 +64,11 @@ Your settings leave it out. Remove the pattern from [`exclude`](/react-native/se
 
 An earlier call is still running: calls wait for each other. See [Threads](/react-native/calling-python#threads).
 
+### A server refuses connections after the iPhone was locked
+
+iOS has closed its port. Check it when the app comes back, and start the server again: see
+[Run a server](/guide/server).
+
 ### The library isn't found in Expo Go
 
 Expo Go can't load native libraries. Use a development build.

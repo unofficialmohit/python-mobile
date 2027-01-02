@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 
 @testable import PythonMobile
@@ -127,6 +128,53 @@ final class PythonTests: XCTestCase {
     } catch is CancellationError {}
   }
 
+  /// Posts what iOS posts, because a test can't leave its app. Each event has a function that fails before the others.
+  func testFunctionsRunWhenTheAppLeavesAndComesBack() async throws {
+    try await python.run(
+      """
+      import threading
+      from python_mobile.lifecycle import on_pause, on_resume
+
+      events = []
+      changed = threading.Condition()
+
+      def record(event):
+          with changed:
+              events.append(event)
+              changed.notify_all()
+
+      def wait_for_events(count):
+          with changed:
+              changed.wait_for(lambda: len(events) >= count, timeout=10)
+              return events
+
+      def fail():
+          raise ValueError("on purpose")
+
+      on_pause(fail)
+      on_pause(lambda: record("pause"))
+      on_resume(fail)
+      on_resume(lambda: record("resume"))
+      """)
+    // the call itself keeps the Python thread busy while it waits
+    let first = Task { [python] in try await python.call("__main__", "wait_for_events", 2) }
+    await post(UIApplication.didEnterBackgroundNotification)
+    await post(UIApplication.willEnterForegroundNotification)
+    let events = try await first.value
+    XCTAssertEqual(events, .array([.string("pause"), .string("resume")]))
+
+    // unlike CDLL, PyDLL keeps Python's lock
+    let busy = Task { [python] in try await python.run("import ctypes; ctypes.PyDLL(None).sleep(3)") }
+    try await Task.sleep(nanoseconds: 500_000_000)
+    let start = Date()
+    await post(UIApplication.didEnterBackgroundNotification)
+    await post(UIApplication.willEnterForegroundNotification)
+    XCTAssertLessThan(Date().timeIntervalSince(start), 1, "the interface must not wait for Python's lock")
+    try await busy.value
+    let all = try await python.call("__main__", "wait_for_events", 4)
+    XCTAssertEqual(all.arrayValue?.compactMap(\.stringValue), ["pause", "resume", "pause", "resume"])
+  }
+
   private func assertException(
     _ expected: String, line: UInt = #line, _ body: () async throws -> PythonValue
   ) async {
@@ -151,4 +199,8 @@ final class PythonTests: XCTestCase {
       XCTFail("expected unsupportedResult, got \(error)", line: line)
     }
   }
+}
+
+@MainActor private func post(_ name: Notification.Name) {
+  NotificationCenter.default.post(name: name, object: nil)
 }

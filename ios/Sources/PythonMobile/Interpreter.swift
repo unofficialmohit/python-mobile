@@ -4,7 +4,7 @@ import Foundation
   import CPythonRuntime
 #endif
 
-/// Calls into the C runtime. Everything here must run on the Python thread.
+/// Calls into the C runtime. Everything here must run on the Python thread, or `call` on that of ``AppEvents``.
 enum Interpreter {
   static func start(_ configuration: PythonConfiguration) throws {
     let location = try RuntimeLocation.find()

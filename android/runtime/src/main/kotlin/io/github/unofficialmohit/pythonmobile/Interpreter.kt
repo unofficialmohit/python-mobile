@@ -8,7 +8,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
 
-/** Calls into the C runtime. Everything here must run on the Python thread. */
+/** Calls into the C runtime. Everything here must run on the Python thread, or [call] on that of [AppEvents]. */
 internal object Interpreter {
     fun start(context: Context, configuration: PythonConfiguration) {
         try {

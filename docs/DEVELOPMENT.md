@@ -77,7 +77,7 @@ To test a binary that isn't released yet once a release exists, start Xcode with
 | `ios/` | The Swift API and its tests |
 | `android/runtime` | The Kotlin API, its JNI code and its tests |
 | `android/gradle-plugin` | The plugin that adds the library and an app's packages |
-| `python/` | Startup code that runs inside the interpreter |
+| `python/` | Code that runs inside the interpreter: the startup, and the events that apps can use |
 | `packages/` | A recipe for each package that has to be compiled for phones |
 | `tools/` | Build tools. Each layer uses only the ones before it: sources, build, package, publish, verify |
 | `device-tests/` | Checks that run inside an app, the same ones for every platform |
@@ -135,6 +135,19 @@ Native are here too, so a change in python-mobile-react-native that its users no
   with the same name, as everywhere else.
 - `sys.executable` stays empty on Android. That is how Python sees that it runs inside an app and sends `print` to the
   system log.
+
+## How Python learns of the background
+
+`AppEvents.swift` and `AppEvents.kt` call `python_mobile.lifecycle.notify`, which calls the app's functions.
+
+- iOS and Android report the change on the main thread, which must never wait for Python's lock. A second thread calls
+  Python, so that a long call on the first one doesn't delay the events either.
+- iOS suspends an app within a second after it has left the screen. `performExpiringActivity` makes it wait for the
+  functions. Unlike `UIApplication.beginBackgroundTask`, app extensions may use it too.
+- Android has no event for the whole app, so `AppEvents.kt` keeps a list of the visible activities. It knows only those
+  that became visible after Python's start. `ProcessLifecycleOwner` would know all, but needs another library.
+- The Swift tests post iOS's notifications themselves. To see the real ones, and what locking does, use a phone without
+  a debugger.
 
 ## How parts are left out
 

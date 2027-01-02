@@ -1,5 +1,6 @@
 package io.github.unofficialmohit.pythonmobile
 
+import android.app.Application
 import android.content.Context
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
  * never returns, such as a server, blocks the ones after it: start those in a `threading.Thread` from Python.
  */
 public object Python {
-    private const val STACK_SIZE = 16L shl 20 // Android's default of 1 MB is too small for deep Python recursion
+    internal const val STACK_SIZE = 16L shl 20 // Android's default of 1 MB is too small for deep Python recursion
 
     private val dispatcher =
         Executors.newSingleThreadExecutor { Thread(null, it, "python", STACK_SIZE) }.asCoroutineDispatcher()
@@ -35,10 +36,14 @@ public object Python {
     public suspend fun start(context: Context, configuration: PythonConfiguration = PythonConfiguration()) {
         val application = context.applicationContext
         withContext(dispatcher) {
-            val result =
-                outcome ?: runCatching { Interpreter.start(application, configuration) }.also { outcome = it }
+            val result = outcome ?: runCatching { startOnce(application, configuration) }.also { outcome = it }
             result.getOrThrow()
         }
+    }
+
+    private fun startOnce(application: Context, configuration: PythonConfiguration) {
+        Interpreter.start(application, configuration)
+        (application as? Application)?.registerActivityLifecycleCallbacks(AppEvents())
     }
 
     /**

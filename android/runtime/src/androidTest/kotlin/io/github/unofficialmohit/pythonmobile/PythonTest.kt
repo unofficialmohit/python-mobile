@@ -15,26 +15,29 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The interpreter can start only once per process, so every test shares the same one. */
+/** The interpreter can start only once per process, so every test of every class shares this one. */
+internal fun startPython() {
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    val folder = File(context.cacheDir, "python-tests").apply { mkdirs() }
+    folder.resolve("sample.py").writeText(
+        """
+        import sys
+        def echo(value=None, **keywords): return keywords or value
+        def fail(message): raise ValueError(message)
+        def make(source): return eval(source)
+        def loop():
+            items = []; items.append(items); return items
+        """.trimIndent(),
+    )
+    runBlocking { Python.start(context, PythonConfiguration(listOf(folder), mapOf("PM_TEST" to "on"))) }
+}
+
 @RunWith(AndroidJUnit4::class)
 class PythonTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Before
-    fun startPython() {
-        val folder = File(context.cacheDir, "python-tests").apply { mkdirs() }
-        folder.resolve("sample.py").writeText(
-            """
-            import sys
-            def echo(value=None, **keywords): return keywords or value
-            def fail(message): raise ValueError(message)
-            def make(source): return eval(source)
-            def loop():
-                items = []; items.append(items); return items
-            """.trimIndent(),
-        )
-        runBlocking { Python.start(context, PythonConfiguration(listOf(folder), mapOf("PM_TEST" to "on"))) }
-    }
+    fun start() = startPython()
 
     @Test
     fun valuesSurviveTheRoundTrip() {
